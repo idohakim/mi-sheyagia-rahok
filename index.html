@@ -259,7 +259,7 @@ const TOTAL=10,COIN_N=[5,6,7,8,9,10,12,14,16,40],BASE_SPEED=200,MAX_SPEED=480,MA
 function levelCfg(i){
   i=Math.max(0,Math.min(TOTAL-1,i));const fin=i===TOTAL-1,w=fin?WORLDS[5]:WORLDS[Math.min(4,Math.floor(i/2))],goal=10*Math.pow(2,i);
   return {name:fin?'הבוס: ראש הממשלה':w.name,world:w,bonus:true,final:fin,goal,coinV:Math.ceil(goal/COIN_N[i]),
-    downers:fin?10:2+i,speed:fin?215:70+i*13,hearts:i>=2&&!fin,boss:false};
+    downers:fin?10:2+i,speed:fin?215:70+i*13,hearts:i>=2,boss:false};
 }
 function cpOf(l){return l>=8?l:l-(l%2)} // checkpoint = first level of each world
 const DOWN_TALK=()=>[g('לא תצליח!','לא תצליחי!'),g('תהיה ריאלי...','תהיי ריאלית...'),'חלומות זה לא כסף!',g('מי אתה בכלל?','מי את בכלל?'),'זה לא בשבילך!',g('עזוב, אין סיכוי','עזבי, אין סיכוי'),g('יאללה, תוותר','יאללה, תוותרי'),'איזה בגדים מצחיקים'];
@@ -335,7 +335,7 @@ function startLevel(i){
     for(let k=0;k<3;k++)addCoin();
     for(let k=0;k<L.downers;k++)addDowner(false);
   }
-  G.invuln=1.5;G.starTimer=L.boss?2.5:rnd(4,6);G.heartTimer=rnd(18,26);G.spawnTimer=0;
+  G.invuln=1.5;G.starTimer=L.boss?2.5:rnd(4,6);G.heartTimer=L.final?rnd(7,12):rnd(18,26);G.spawnTimer=0;
   G.state='play';hud();
 }
 function newGame(from=0){G.lives=3;G.shouts=MAX_SHOUTS;G.score=0;G.worldStartScore=0;startLevel(from)}
@@ -476,7 +476,7 @@ function update(dt){
   // hearts (from level 10)
   if(L.hearts){
     G.heartTimer-=dt;
-    if(G.heartTimer<=0&&G.hearts.length<1&&G.lives<MAX_LIVES){const s=freeSpot(180);G.hearts.push({x:s.x,y:s.y,life:6});G.heartTimer=rnd(20,30)}
+    if(G.heartTimer<=0&&G.hearts.length<1&&G.lives<MAX_LIVES){const s=freeSpot(180);G.hearts.push({x:s.x,y:s.y,life:L.final?5:6});G.heartTimer=L.final?rnd(9,16):rnd(20,30)}
     for(let i=G.hearts.length-1;i>=0;i--){
       const h=G.hearts[i];h.life-=dt;
       if(dist(h,feet)<36){G.hearts.splice(i,1);if(G.lives<MAX_LIVES)G.lives++;sfx.heart();popText(h.x,h.y-20,'+1 ❤️','#ff2e63');hud();continue}
