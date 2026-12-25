@@ -410,3 +410,21 @@ function frame(t){ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.direction=
   ctx.save();s[2](t,t-s[0]);ctx.restore();ctx.direction='rtl';C.forEach(c=>cap(t,c));ctx.restore();
   let fl=0;for(const[ti,a]of FLASHES){const d=t-ti;if(d>=0&&d<.5)fl+=a*Math.exp(-d*9)}if(fl>0){ctx.fillStyle=`rgba(255,255,255,${Math.min(.9,fl)})`;ctx.fillRect(0,0,VW,VH)}
   const v=ctx.createRadialGradient(CX,CY,600,CX,CY,1150);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.28)');ctx.fillStyle=v;ctx.fillRect(0,0,VW,VH)}
+
+// ---------- vertical 9:16 (1080x1920): captions on top, picture band in the middle, title at the bottom ----------
+let OC=null;
+function frameV(t,M){
+  if(!OC){OC=document.createElement('canvas');OC.width=VW;OC.height=VH}
+  ctx=OC.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.direction='ltr';ctx.fillStyle='#000';ctx.fillRect(0,0,VW,VH);
+  const[sx,sy]=shakeAt(t);ctx.save();ctx.translate(sx,sy);const s=S.find(q=>t>=q[0]&&t<q[1])||S[S.length-1];ctx.save();s[2](t,t-s[0]);ctx.restore();ctx.restore();
+  ctx=M;ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;
+  ctx.filter='blur(30px) brightness(.72)';ctx.drawImage(OC,(1080-3414)/2,0,3414,1920);ctx.filter='none';
+  const bw=1460,bh=821,by=760;ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,by+10,1080,bh);ctx.drawImage(OC,(1080-bw)/2,by,bw,bh);
+  ctx.save();ctx.translate(sx*.6,sy*.6);ctx.direction='rtl';const kc=.9;ctx.translate(540,0);ctx.scale(kc,kc);ctx.translate(-960,0);
+  C.forEach(c=>{if(!c.box)cap(t,Object.assign({},c,{y:(110+(c.y??540)*.58)/kc,maxW:1150}))});ctx.restore();
+  C.forEach(c=>{if(c.box){ctx.save();ctx.translate((1080-bw)/2+sx*.76,by+sy*.76);ctx.scale(bw/VW,bw/VW);ctx.direction='rtl';cap(t,Object.assign({},c,{size:c.size*1.25}));ctx.restore()}});
+  ctx.save();ctx.direction='rtl';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+  ctx.font='86px AlmU';ctx.lineWidth=14;ctx.strokeStyle=NAVY;ctx.strokeText('מי שיגיע רחוק',540,1700);ctx.fillStyle=YEL;ctx.fillText('מי שיגיע רחוק',540,1700);
+  ctx.font='52px AlmL';ctx.lineWidth=8;ctx.strokeText('המשחק של יונתן והדס 🎮',540,1800);ctx.fillStyle='#fff';ctx.fillText('המשחק של יונתן והדס 🎮',540,1800);ctx.restore();
+  let fl=0;for(const[ti,a]of FLASHES){const d=t-ti;if(d>=0&&d<.5)fl+=a*Math.exp(-d*9)}if(fl>0){ctx.fillStyle=`rgba(255,255,255,${Math.min(.9,fl)})`;ctx.fillRect(0,0,1080,1920)}
+}

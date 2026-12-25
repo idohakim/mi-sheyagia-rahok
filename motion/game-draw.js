@@ -6,12 +6,18 @@ const WORLDS=[
   {name:'בית הספר',        sky:['#ffb36b','#ffe0a8'], ground:'#e8c27a', bg:1, sign:'בית ספר "העתיד"', msg:()=>HN()+g(' פתח',' פתחה')+' דוכן לימונדה מצליח!'},
   {name:'הקניון',          sky:['#ff9ad5','#ffd6ef'], ground:'#d9c7ff', bg:1, sign:'קניון "הכל במבצע"', msg:()=>HN()+g(' מכר',' מכרה')+' 1000 צמידים מגומי!'},
   {name:'העיר הגדולה',     sky:['#7b6bff','#d0b3ff'], ground:'#9aa0b8', bg:2, msg:()=>HN()+g(' פתח',' פתחה')+' משרד עם כיסא מסתובב!'},
-  {name:'פסגת ההצלחה',     sky:['#1b1f5a','#5a4fb0'], ground:'#5b6fa8', bg:2, msg:()=>HN()+g(' הגיע',' הגיעה')+' לפסגה... אבל מישהו מחכה שם!'}
+  {name:'פסגת ההצלחה',     sky:['#1b1f5a','#5a4fb0'], ground:'#5b6fa8', bg:2, msg:()=>HN()+g(' הגיע',' הגיעה')+' לפסגה... אבל מישהו מחכה שם!'},
+  {name:'הכנסת',           sky:['#2b2d42','#8d99ae'], ground:'#c9b37a', bg:3, msg:()=>HN()+g(' שכנע',' שכנעה')+' את כל הפוליטיקאים!'}
 ];
 let hero='m';const HEROES={m:{name:'יונתן',emoji:'👦'},f:{name:'הדס',emoji:'👧'}};
 const g=(m,f)=>hero==='f'?f:m,HN=()=>HEROES[hero].name;
-const TOTAL=50,BASE_SPEED=200,MAX_SPEED=480,MAX_SHOUTS=3,MAX_LIVES=5,SHOUT_R=150;
+const TOTAL=50,FINAL=60,BONUS_N=[5,7,9,11,13,15,18,21,24,28],BASE_SPEED=200,MAX_SPEED=480,MAX_SHOUTS=3,MAX_LIVES=5,SHOUT_R=150;
 function levelCfg(i){
+  if(i>=TOTAL){ // bonus world "the Knesset": 10 very hard levels, money goal doubles from 10 ₪
+    const k=Math.min(9,i-TOTAL),goal=10*Math.pow(2,k);
+    return {name:WORLDS[5].name,world:WORLDS[5],bonus:true,final:k===9,goal,coinV:Math.ceil(goal/BONUS_N[k]),
+      downers:k===9?6:5+Math.floor(k*0.8),speed:150+k*9,hearts:true,boss:false};
+  }
   const w=WORLDS[Math.min(WORLDS.length-1,Math.floor(i/10))];
   const k=Math.min(68,i*1.42); // difficulty curve squeezed into 50 levels
   return {name:w.name,world:w,goal:6+Math.floor(k*0.3),downers:Math.min(10,2+Math.floor(k/7)),
@@ -20,6 +26,8 @@ function levelCfg(i){
 const DOWN_TALK=()=>[g('לא תצליח!','לא תצליחי!'),g('תהיה ריאלי...','תהיי ריאלית...'),'חלומות זה לא כסף!',g('מי אתה בכלל?','מי את בכלל?'),'זה לא בשבילך!',g('עזוב, אין סיכוי','עזבי, אין סיכוי'),g('יאללה, תוותר','יאללה, תוותרי'),'איזה בגדים מצחיקים'];
 const FAN_TALK=()=>[g('וואו, אתה תותח!','וואו, את תותחית!'),'סליחה, טעיתי!','אני המעריץ שלך!',g('איזה אלוף!','איזו אלופה!'),g('קח אותי איתך!','קחי אותי איתך!'),'איזה סטייל!'];
 const SHOUT_TALK=()=>[g('אני אצליח!','אני אצליח!'),'תראו אותי!',g('אני הבוס!','אני הבוסית!'),'רק קדימה!',g('אני אהיה הכי גדול!','אני אהיה הכי גדולה!')];
+const POL_TALK=()=>['תצביעו לי!','זה לא בתקציב!','נעביר את זה לוועדה','לא עכשיו!','יש דברים חשובים יותר','בקדנציה הבאה','נבדוק את זה...'];
+const PM_TALK=()=>['אין תקציב!','נקים ועדה!','אחרי הבחירות!','מס חדש!','תחכו בתור!','אולי בשנה הבאה'];
 const BOSS_TALK=()=>['אין סיכוי!',g('חחח, תוותר!','חחח, תוותרי!'),'זה לא יקרה!','מי צריך חלומות?',g('תהיה רציני!','תהיי רצינית!')];
 
 // ---------- shop catalog: 7 categories x 10 = 70 items ----------
@@ -70,6 +78,13 @@ function drawBG(){
     ctx.fillStyle='#fff';ctx.fillRect(x+12,88,16,16);ctx.fillRect(x+42,88,16,16)}}
   else if(L.bg===1){ctx.fillStyle='#ff6b4a';ctx.fillRect(220,50,360,80);ctx.fillStyle='#fff';ctx.font='bold 20px Arial';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText(typeof L.sign==='function'?L.sign():L.sign,400,72);
     for(let i=0;i<6;i++){ctx.fillStyle='#bfe9ff';ctx.fillRect(240+i*58,88,36,28)}}
+  else if(L.bg===3){ // the Knesset: stone building, columns, flag
+    ctx.fillStyle='#d9ccaa';ctx.fillRect(180,62,440,68);ctx.fillStyle='#cbbd98';ctx.fillRect(170,52,460,14);
+    ctx.fillStyle='#f2ead2';for(let i=0;i<10;i++)ctx.fillRect(196+i*42,72,14,58);
+    ctx.fillStyle='#8a7a55';ctx.font='bold 15px Arial';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText('הכנסת',400,48);
+    ctx.fillStyle='#777';ctx.fillRect(398,8,3,44);ctx.fillStyle='#fff';ctx.fillRect(401,8,40,26);ctx.fillStyle='#1f5fbf';ctx.fillRect(401,11,40,3);ctx.fillRect(401,28,40,3);
+    ctx.strokeStyle='#1f5fbf';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(421,16);ctx.lineTo(426,25);ctx.lineTo(416,25);ctx.closePath();ctx.moveTo(421,27);ctx.lineTo(426,18);ctx.lineTo(416,18);ctx.closePath();ctx.stroke();
+    for(let i=0;i<5;i++){ctx.fillStyle='#5b6b3a';circ(40+i*30,118,14);circ(640+i*30,118,14)}}
   else{for(let i=0;i<10;i++){const h=60+((i*37)%70);ctx.fillStyle=['#4a3f8f','#5d4fb0','#3a2f78'][i%3];ctx.fillRect(i*82,130-h,70,h);
     ctx.fillStyle='#ffe98a';for(let r=0;r<h/18-1;r++)for(let k=0;k<3;k++)if((i+r+k)%2)ctx.fillRect(i*82+8+k*20,130-h+8+r*18,10,10)}}
   ctx.fillStyle=L.ground;ctx.fillRect(0,130,W,H-130);
@@ -324,20 +339,42 @@ function drawDowner(d){
   ctx.save();ctx.translate(d.x,d.y+bob);
   if(d.fan)ctx.rotate(Math.sin(G.t*10)*.3);
   ctx.fillStyle='rgba(0,0,0,.15)';ctx.beginPath();ctx.ellipse(0,26,18,5,0,0,7);ctx.fill();
-  const col=d.fan?'#ff8fc8':`hsl(${d.hue},25%,62%)`;
+  const pol=d.pol&&!d.fan,col=d.fan?'#ff8fc8':pol?'#2f3350':`hsl(${d.hue},25%,62%)`;
   ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(0,0,22,26,0,0,7);ctx.fill();
   ctx.beginPath();ctx.ellipse(-9,24,7,4,0,0,7);ctx.ellipse(9,24,7,4,0,0,7);ctx.fill();
+  if(pol){ctx.fillStyle='#ffcc99';ctx.beginPath();ctx.ellipse(0,-9,17,13,0,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(-8,5);ctx.lineTo(8,5);ctx.lineTo(0,20);ctx.fill();
+    ctx.fillStyle='#d62828';ctx.beginPath();ctx.moveTo(-3,6);ctx.lineTo(3,6);ctx.lineTo(4,16);ctx.lineTo(0,21);ctx.lineTo(-4,16);ctx.fill();ctx.fillStyle='#9aa0b8';ctx.beginPath();ctx.arc(0,-14,17,Math.PI*1.08,Math.PI*1.92);ctx.fill()}
   ctx.fillStyle='#fff';circ(-8,-6,6);circ(8,-6,6);
   ctx.fillStyle='#222';circ(-8,-5,3);circ(8,-5,3);
   ctx.strokeStyle='#333';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();
   if(d.fan){ctx.arc(0,6,8,.2,Math.PI-.2);ctx.stroke();ctx.fillStyle='#ff3d7f';heartPath(0,-30,9);ctx.fill()}
   else{ctx.moveTo(-14,-16);ctx.lineTo(-3,-12);ctx.moveTo(14,-16);ctx.lineTo(3,-12);ctx.stroke();
     ctx.beginPath();ctx.arc(0,14,7,Math.PI+.3,-.3);ctx.stroke();
-    ctx.strokeStyle=`hsl(${d.hue},25%,45%)`;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-16,12);ctx.lineTo(12,6);ctx.moveTo(16,12);ctx.lineTo(-12,6);ctx.stroke()}
+    ctx.strokeStyle=d.pol?'#1b1d33':`hsl(${d.hue},25%,45%)`;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-16,12);ctx.lineTo(12,6);ctx.moveTo(16,12);ctx.lineTo(-12,6);ctx.stroke()}
   ctx.restore();
   if(d.talkT>0)bubble(d.x,d.y-48,d.talk,d.fan?'#ffe3f2':'#e8ecf5',d.fan?'#d6006b':'#4a4f66');
 }
-function drawBoss(B){
+function drawPM(B){
+  const bob=Math.sin(B.ph*2)*4,stun=B.stunT>0;
+  ctx.save();ctx.translate(B.x,B.y+bob);if(B.defeated||stun)ctx.rotate(Math.sin(G.t*8)*.15);
+  ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(0,64,50,10,0,0,7);ctx.fill();
+  ctx.fillStyle=B.defeated?'#ff8fc8':'#22264a';ctx.beginPath();ctx.ellipse(0,22,50,44,0,0,7);ctx.fill();
+  ctx.beginPath();ctx.ellipse(-20,62,15,8,0,0,7);ctx.ellipse(20,62,15,8,0,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(-16,-12);ctx.lineTo(16,-12);ctx.lineTo(0,30);ctx.fill();
+  ctx.fillStyle='#1f5fbf';ctx.beginPath();ctx.moveTo(-6,-10);ctx.lineTo(6,-10);ctx.lineTo(8,20);ctx.lineTo(0,30);ctx.lineTo(-8,20);ctx.fill();
+  ctx.fillStyle='#fff';ctx.fillRect(22,0,12,8);ctx.fillStyle='#1f5fbf';ctx.fillRect(22,1,12,1.5);ctx.fillRect(22,5.5,12,1.5);
+  ctx.fillStyle='#ffcc99';circ(0,-36,34);ctx.fillStyle='#b8bcc8';ctx.beginPath();ctx.arc(0,-40,35,Math.PI*1.05,Math.PI*1.95);ctx.fill();circ(-32,-36,8);circ(32,-36,8);
+  ctx.fillStyle='#ff9e9e';circ(-18,-24,6);circ(18,-24,6);
+  ctx.fillStyle='#222';if(stun){ctx.font='bold 16px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('@',-12,-38);ctx.fillText('@',12,-38)}else{circ(-12,-38,4.5);circ(12,-38,4.5)}
+  ctx.strokeStyle='#222';ctx.lineWidth=3.5;ctx.lineCap='round';ctx.beginPath();
+  if(B.defeated){ctx.arc(0,-24,11,.2,Math.PI-.2);ctx.stroke()}
+  else{ctx.moveTo(-22,-52);ctx.lineTo(-5,-47);ctx.moveTo(22,-52);ctx.lineTo(5,-47);ctx.stroke();ctx.fillStyle='#7a1f1f';ctx.beginPath();ctx.ellipse(0,-18,9,5+Math.abs(Math.sin(G.t*9))*4,0,0,7);ctx.fill()}
+  ctx.restore();
+  ctx.font='bold 14px Arial';ctx.textAlign='center';ctx.textBaseline='middle';const w=ctx.measureText('ראש הממשלה').width+14;
+  ctx.fillStyle='rgba(31,95,191,.9)';rr(B.x-w/2,B.y+bob+70,w,22,10);ctx.fill();ctx.fillStyle='#fff';ctx.fillText('ראש הממשלה',B.x,B.y+bob+81);
+  if(B.talkT>0)bubble(B.x,B.y-90,B.talk,B.defeated?'#ffe3f2':'#1f2a5a',B.defeated?'#d6006b':'#fff');
+}
+function drawBoss(B){if(B.pm)return drawPM(B);
   const bob=Math.sin(B.ph*2)*4,flash=B.hitT>0&&Math.floor(G.t*20)%2;
   ctx.save();ctx.translate(B.x,B.y+bob);
   if(B.defeated)ctx.rotate(Math.sin(G.t*8)*.15);
