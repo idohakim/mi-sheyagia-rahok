@@ -109,7 +109,7 @@
   <h1>היי <span id="mName"></span>! 👋</h1>
   <p id="mIntro"></p>
   <ul>
-    <li>💰 אספו מטבעות כדי לעבור שלב. 50 שלבים, ובסוף <b>הבוס הגדול</b> 👑</li>
+    <li>💰 אספו מטבעות כדי לעבור שלב. 10 שלבים מהקל לקשה: היעד בכל שלב מוכפל (10 ₪, 20, 40…), ובשלב 10 <b>ראש הממשלה</b> 👑</li>
     <li>📣 <b>הפה של <span class="hn"></span>:</b> עד 3 צעקות! צעקה הופכת מורידי־ידיים למעריצים</li>
     <li>⭐ <b>המעשים של <span class="hn"></span>:</b> כוכב "מעשה טוב" = עוד צעקה</li>
     <li>❤️ 3 חיים. משלב 10 מופיעים לבבות לאיסוף</li>
@@ -163,12 +163,11 @@
 
 <div class="screen" id="sWin"><div class="card">
   <div class="big">👑💰🏆</div><h1 id="winTitle"></h1>
-  <p>50 שלבים, והמבקר הגדול ביקש חתימה!<br><b>"אמרתי לכם שאני אצליח!"</b></p>
+  <p>10 שלבים, וראש הממשלה נתן תקציב!<br><b>"אמרתי לכם שאני אצליח!"</b></p>
   <div style="background:#fff;border-radius:16px;padding:10px 14px;margin:10px 0;font-size:17px;line-height:1.6">🎵 <b>אמרתי לכם!</b> 🎵<br>אמרתי לכם! אמרתי לכם!<br>מי שלא מוותר – מגיע לכל מקום!<br>עם פה גדול ולב הכי חם,<br>אני מאמין בעצמי – ו... אמרתי לכם!</div>
   <p id="winBudget" style="font-size:20px;background:#3ccf6e;color:#fff;border-radius:14px;padding:8px">💰 קיבלתם תקציב של <b>100,000 ₪</b> לחנות!</p>
   <p id="winScore" style="font-size:22px;font-weight:bold"></p>
   <button class="go pink" id="btnWinShop">🛍️ לחנות</button><button class="go blue" id="btnWinClip">🎬 הקליפ שוב</button><br>
-  <button class="go" id="btnWinBonus" style="background:#2b2d42;box-shadow:0 6px 0 #11121f">🏛️ בונוס: 10 שלבים בכנסת!</button><br>
   <button class="go" id="btnWinMenu">לתפריט 🔁</button>
   <button class="go blue" id="btnWinBoard">🏆 טבלה</button>
 </div></div>
@@ -237,18 +236,14 @@ const WORLDS=[
 ];
 let hero='m';const HEROES={m:{name:'יונתן',emoji:'👦'},f:{name:'הדס',emoji:'👧'}};
 const g=(m,f)=>hero==='f'?f:m,HN=()=>HEROES[hero].name;
-const TOTAL=50,FINAL=60,BONUS_N=[5,7,9,11,13,15,18,21,24,28],BASE_SPEED=200,MAX_SPEED=480,MAX_SHOUTS=3,MAX_LIVES=5,SHOUT_R=150;
+const TOTAL=10,COIN_N=[5,6,7,8,9,10,12,14,16,20],BASE_SPEED=200,MAX_SPEED=480,MAX_SHOUTS=3,MAX_LIVES=5,SHOUT_R=150;
+// 10 levels, easy -> hard. Goal = money earned in the level, doubling: 10, 20, 40 ... 5,120 ₪. Level 10 = boss: the Prime Minister + politicians.
 function levelCfg(i){
-  if(i>=TOTAL){ // bonus world "the Knesset": 10 very hard levels, money goal doubles from 10 ₪
-    const k=Math.min(9,i-TOTAL),goal=10*Math.pow(2,k);
-    return {name:WORLDS[5].name,world:WORLDS[5],bonus:true,final:k===9,goal,coinV:Math.ceil(goal/BONUS_N[k]),
-      downers:k===9?6:5+Math.floor(k*0.8),speed:150+k*9,hearts:true,boss:false};
-  }
-  const w=WORLDS[Math.min(WORLDS.length-1,Math.floor(i/10))];
-  const k=Math.min(68,i*1.42); // difficulty curve squeezed into 50 levels
-  return {name:w.name,world:w,goal:6+Math.floor(k*0.3),downers:Math.min(10,2+Math.floor(k/7)),
-    speed:Math.min(175,60+k*1.7),hearts:i>=9,boss:i===TOTAL-1};
+  i=Math.max(0,Math.min(TOTAL-1,i));const fin=i===TOTAL-1,w=fin?WORLDS[5]:WORLDS[Math.min(4,Math.floor(i/2))],goal=10*Math.pow(2,i);
+  return {name:fin?'הבוס: ראש הממשלה':w.name,world:w,bonus:true,final:fin,goal,coinV:Math.ceil(goal/COIN_N[i]),
+    downers:fin?6:2+i,speed:fin?175:70+i*13,hearts:i>=2,boss:false};
 }
+function cpOf(l){return l>=8?l:l-(l%2)} // checkpoint = first level of each world
 const DOWN_TALK=()=>[g('לא תצליח!','לא תצליחי!'),g('תהיה ריאלי...','תהיי ריאלית...'),'חלומות זה לא כסף!',g('מי אתה בכלל?','מי את בכלל?'),'זה לא בשבילך!',g('עזוב, אין סיכוי','עזבי, אין סיכוי'),g('יאללה, תוותר','יאללה, תוותרי'),'איזה בגדים מצחיקים'];
 const FAN_TALK=()=>[g('וואו, אתה תותח!','וואו, את תותחית!'),'סליחה, טעיתי!','אני המעריץ שלך!',g('איזה אלוף!','איזו אלופה!'),g('קח אותי איתך!','קחי אותי איתך!'),'איזה סטייל!'];
 const SHOUT_TALK=()=>[g('אני אצליח!','אני אצליח!'),'תראו אותי!',g('אני הבוס!','אני הבוסית!'),'רק קדימה!',g('אני אהיה הכי גדול!','אני אהיה הכי גדולה!')];
@@ -303,13 +298,13 @@ function addCoin(){const p=freeSpot(90);const big=Math.random()<0.1,L=G.cfg;cons
 function earn(v){addMoney(v);if(G.boss&&G.boss.defeated)return false;if(G.cfg&&G.cfg.bonus){G.levelCash=(G.levelCash||0)+v;if(G.levelCash>=G.cfg.goal&&G.state==='play'){bonusGoal();return true}}return false}
 function addDowner(atEdge=true){
   const p=atEdge?edgeSpot():freeSpot(230);
-  const pol=!!(G.cfg&&G.cfg.bonus);
+  const pol=!!(G.cfg&&G.cfg.final);
   G.downers.push({x:p.x,y:p.y,vx:0,vy:0,fan:false,pol,talk:pick(pol?POL_TALK():DOWN_TALK()),talkT:rnd(0,3),ph:Math.random()*6,hue:pick([200,260,180,300])});
 }
 
 function startLevel(i){
   G.level=i;const L=levelCfg(i);G.cfg=L;
-  if(i%10===0){G.worldStartScore=G.score;if(me&&i>me.checkpoint){me.checkpoint=i;savePlayer()}}
+  if(i===cpOf(i)){G.worldStartScore=G.score;if(me&&i>me.checkpoint){me.checkpoint=i;savePlayer()}}
   G.coinsGot=0;G.levelCash=0;G.coins=[];G.downers=[];G.stars=[];G.hearts=[];G.fx=[];G.shots=[];G.boss=null;
   G.player={x:W/2,y:H/2+60,face:1,walk:0,talk:'',talkT:0,shoutT:0};
   G.speed=speedOf(me?me.eq:{});
@@ -401,7 +396,7 @@ function popText(x,y,txt,col){G.fx.push({type:'text',x,y,txt,col,life:1.1})}
 
 function hud(){
   const L=G.cfg||levelCfg(G.level);
-  $('hLevel').textContent=L.boss?'👑 שלב '+TOTAL+': הבוס הגדול!':L.final?'🏛️ שלב '+FINAL+': ראש הממשלה!':L.bonus?'🏛️ בונוס '+(G.level-TOTAL+1)+'/10: '+L.name:'שלב '+(G.level+1)+'/'+TOTAL+': '+L.name;
+  $('hLevel').textContent=L.final?'👑 שלב '+TOTAL+': ראש הממשלה!':'שלב '+(G.level+1)+'/'+TOTAL+': '+L.name;
   $('hLives').textContent='❤️'.repeat(Math.max(0,G.lives))+'🤍'.repeat(Math.max(0,3-G.lives));
   $('hShouts').textContent='📣'.repeat(G.shouts)+'▫️'.repeat(MAX_SHOUTS-G.shouts);
   $('hCoins').textContent=L.bonus?'💰 '+(G.levelCash||0).toLocaleString('en-US')+'/'+L.goal.toLocaleString('en-US')+' ₪':L.boss&&G.boss?'🗯️ אגו: '+G.boss.hp+'/'+G.boss.max:'💰 '+G.coinsGot+'/'+L.goal;
@@ -472,7 +467,7 @@ function update(dt){
   const B=G.boss;
   if(B){
     B.ph+=dt*3;if(B.talkT>0)B.talkT-=dt;if(B.hitT>0)B.hitT-=dt;
-    if(B.defeated){B.y-=dt*20;B.doneT-=dt;if(B.doneT<=0){B.pm?finalWin():winGame();return}}
+    if(B.defeated){B.y-=dt*20;B.doneT-=dt;if(B.doneT<=0){winGame();return}}
     else if(B.stunT>0){B.stunT-=dt;B.x=Math.max(60,Math.min(W-60,B.x+B.vx*dt));B.y=Math.max(170,Math.min(H-50,B.y+B.vy*dt));B.vx*=.95;B.vy*=.95}
     else{
       const dx=p.x-B.x,dy=(p.y-30)-B.y,dd=Math.hypot(dx,dy)||1,bs=B.pm?75:45+(B.max-B.hp)*4;
@@ -525,11 +520,11 @@ function recordBest(reached){
 function levelDone(){
   const bonus=50+10*G.level,cash=5+G.level;G.score+=bonus;addMoney(cash);sfx.win();
   recordBest(G.level+1);hud();
-  if(G.level%10===9){
+  if(levelCfg(G.level+1).world!==levelCfg(G.level).world){
     G.state='between';const w=levelCfg(G.level).world,next=levelCfg(G.level+1);
     $('lvTitle').textContent='עולם "'+w.name+'" הושלם! 🎊';
     $('lvText').innerHTML=w.msg()+'<br>💵 +'+cash+' ₪ בונוס • 👛 בארנק: '+me.wallet+' ₪<br>🚩 נקודת שמירה חדשה!<br>'+
-      (next.boss?'<b>⚠️ עכשיו: שלב '+TOTAL+' – הבוס הגדול!</b>':'הבא בתור: <b>'+next.name+'</b>');
+      (next.final?'<b>⚠️ עכשיו: שלב '+TOTAL+' – ראש הממשלה! יעד '+next.goal.toLocaleString('en-US')+' ₪</b>':'הבא בתור: <b>'+next.name+'</b> • יעד '+next.goal.toLocaleString('en-US')+' ₪');
     show('sLevel');return;
   }
   G.state='banner';G.bannerT=1.4;G.bannerTxt=pick(CHEERS)+' +'+cash+'₪';
@@ -540,23 +535,18 @@ function bonusGoal(){
     G.downers.forEach(d=>{if(!d.fan){d.fan=true;d.talk='היידה '+HN()+'!';d.talkT=2;d.vx=rnd(-100,100);d.vy=-120}});G.coins=[];return}
   levelDone();
 }
-function finalWin(){
-  G.state='win';recordBest(FINAL);me.checkpoint=0;savePlayer();
-  $('finalScore').textContent='ניקוד: '+G.score+' 🌟 • 👛 בארנק: '+me.wallet.toLocaleString('en-US')+' ₪';show('sFinal');playSong();
-}
-function startBonus(){stopSong();G.lives=3;G.shouts=MAX_SHOUTS;G.worldStartScore=G.score;startLevel(TOTAL);show(null)}
 function winGame(){
-  G.state='win';recordBest(TOTAL);me.checkpoint=TOTAL;addMoney(BUDGET);savePlayer();
+  G.state='win';recordBest(TOTAL);me.checkpoint=0;addMoney(BUDGET);savePlayer();
   $('winScore').textContent='ניקוד סופי: '+G.score+' 🌟 • 👛 בארנק: '+me.wallet.toLocaleString('en-US')+' ₪';show('sWin');playClip();
 }
 function gameOver(){
   G.state='over';recordBest(G.level+1);
-  const cp=Math.floor(G.level/10)*10;
+  const cp=cpOf(G.level);
   $('overScore').textContent='הגעתם לשלב '+(G.level+1)+' • ניקוד: '+G.score+' • 👛 '+me.wallet+' ₪';
   $('btnRetry').textContent='🚩 ננסה שוב משלב '+(cp+1)+' 💪';
   show('sOver');
 }
-function retryCheckpoint(){const cp=Math.floor(G.level/10)*10;G.lives=3;G.shouts=MAX_SHOUTS;G.score=G.worldStartScore;startLevel(cp);show(null)}
+function retryCheckpoint(){const cp=cpOf(G.level);G.lives=3;G.shouts=MAX_SHOUTS;G.score=G.worldStartScore;startLevel(cp);show(null)}
 
 // ---------- hero (Yonatan / Hadas) ----------
 function applyHeroTexts(){
@@ -577,6 +567,7 @@ function goMenu(){
   stopSong();G.state='menu';setHero(me.hero||'m');
   $('mName').textContent=me.name;$('mWallet').textContent=me.wallet;$('mSpeed').textContent=speedOf(me.eq);
   const b=$('btnContinue');
+  if(me.checkpoint>=TOTAL)me.checkpoint=0;
   if(me.checkpoint>0){b.style.display='inline-block';b.textContent='🚩 המשך משלב '+(me.checkpoint+1)}else b.style.display='none';
   show('sMenu');
 }
@@ -602,7 +593,6 @@ $('btnMenuOver').onclick=goMenu;
 $('btnWinMenu').onclick=goMenu;
 $('btnWinShop').onclick=()=>{stopSong();openShop('sWin')};
 $('btnWinClip').onclick=playClip;
-$('btnWinBonus').onclick=startBonus;
 $('btnFinalMenu').onclick=goMenu;
 $('btnFinalBoard').onclick=()=>{boardReturn='sFinal';openBoard()};
 let boardReturn='sMenu';
@@ -1064,7 +1054,7 @@ function draw(){
   });
   if(G.state==='banner'){ctx.fillStyle='rgba(40,10,90,.55)';ctx.fillRect(0,190,W,120);ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.font='bold '+(W<600?24:40)+'px Arial';ctx.lineWidth=6;ctx.strokeStyle='#5a2600';const t1='שלב '+(G.level+1)+' הושלם! '+G.bannerTxt;ctx.strokeText(t1,W/2,235);ctx.fillStyle='#ffd21f';ctx.fillText(t1,W/2,235);
-    ctx.font='bold '+(W<600?15:22)+'px Arial';ctx.fillStyle='#fff';const nx=levelCfg(G.level+1);ctx.fillText(nx.final?'⚠️ ראש הממשלה מחכה!':nx.bonus?'הבא: בונוס '+(G.level+2-TOTAL)+'/10 – יעד '+nx.goal.toLocaleString('en-US')+' ₪':nx.boss?'⚠️ הבוס הגדול מגיע!':'הבא: שלב '+(G.level+2)+' – '+nx.name+(nx.hearts&&G.level+1===9?' • מעכשיו יש לבבות! ❤️':''),W/2,280)}
+    ctx.font='bold '+(W<600?15:22)+'px Arial';ctx.fillStyle='#fff';const nx=levelCfg(G.level+1);ctx.fillText(nx.final?'⚠️ שלב 10: ראש הממשלה מחכה!':'הבא: שלב '+(G.level+2)+' – יעד '+nx.goal.toLocaleString('en-US')+' ₪'+(G.level+1===2?' • מעכשיו יש לבבות ❤️':''),W/2,280)}
 }
 let last=performance.now();
 function loop(now){

@@ -11,18 +11,14 @@ const WORLDS=[
 ];
 let hero='m';const HEROES={m:{name:'יונתן',emoji:'👦'},f:{name:'הדס',emoji:'👧'}};
 const g=(m,f)=>hero==='f'?f:m,HN=()=>HEROES[hero].name;
-const TOTAL=50,FINAL=60,BONUS_N=[5,7,9,11,13,15,18,21,24,28],BASE_SPEED=200,MAX_SPEED=480,MAX_SHOUTS=3,MAX_LIVES=5,SHOUT_R=150;
+const TOTAL=10,COIN_N=[5,6,7,8,9,10,12,14,16,20],BASE_SPEED=200,MAX_SPEED=480,MAX_SHOUTS=3,MAX_LIVES=5,SHOUT_R=150;
+// 10 levels, easy -> hard. Goal = money earned in the level, doubling: 10, 20, 40 ... 5,120 ₪. Level 10 = boss: the Prime Minister + politicians.
 function levelCfg(i){
-  if(i>=TOTAL){ // bonus world "the Knesset": 10 very hard levels, money goal doubles from 10 ₪
-    const k=Math.min(9,i-TOTAL),goal=10*Math.pow(2,k);
-    return {name:WORLDS[5].name,world:WORLDS[5],bonus:true,final:k===9,goal,coinV:Math.ceil(goal/BONUS_N[k]),
-      downers:k===9?6:5+Math.floor(k*0.8),speed:150+k*9,hearts:true,boss:false};
-  }
-  const w=WORLDS[Math.min(WORLDS.length-1,Math.floor(i/10))];
-  const k=Math.min(68,i*1.42); // difficulty curve squeezed into 50 levels
-  return {name:w.name,world:w,goal:6+Math.floor(k*0.3),downers:Math.min(10,2+Math.floor(k/7)),
-    speed:Math.min(175,60+k*1.7),hearts:i>=9,boss:i===TOTAL-1};
+  i=Math.max(0,Math.min(TOTAL-1,i));const fin=i===TOTAL-1,w=fin?WORLDS[5]:WORLDS[Math.min(4,Math.floor(i/2))],goal=10*Math.pow(2,i);
+  return {name:fin?'הבוס: ראש הממשלה':w.name,world:w,bonus:true,final:fin,goal,coinV:Math.ceil(goal/COIN_N[i]),
+    downers:fin?6:2+i,speed:fin?175:70+i*13,hearts:i>=2,boss:false};
 }
+function cpOf(l){return l>=8?l:l-(l%2)} // checkpoint = first level of each world
 const DOWN_TALK=()=>[g('לא תצליח!','לא תצליחי!'),g('תהיה ריאלי...','תהיי ריאלית...'),'חלומות זה לא כסף!',g('מי אתה בכלל?','מי את בכלל?'),'זה לא בשבילך!',g('עזוב, אין סיכוי','עזבי, אין סיכוי'),g('יאללה, תוותר','יאללה, תוותרי'),'איזה בגדים מצחיקים'];
 const FAN_TALK=()=>[g('וואו, אתה תותח!','וואו, את תותחית!'),'סליחה, טעיתי!','אני המעריץ שלך!',g('איזה אלוף!','איזו אלופה!'),g('קח אותי איתך!','קחי אותי איתך!'),'איזה סטייל!'];
 const SHOUT_TALK=()=>[g('אני אצליח!','אני אצליח!'),'תראו אותי!',g('אני הבוס!','אני הבוסית!'),'רק קדימה!',g('אני אהיה הכי גדול!','אני אהיה הכי גדולה!')];
@@ -73,6 +69,7 @@ function drawBG(){
   ctx.strokeStyle='#5a3a00';ctx.lineWidth=2;ctx.beginPath();ctx.arc(80,63,9,.2,Math.PI-.2);ctx.stroke();
   G.clouds.forEach(c=>{ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();
     ctx.arc(c.x,c.y,22*c.s,0,7);ctx.arc(c.x+24*c.s,c.y-8*c.s,26*c.s,0,7);ctx.arc(c.x+50*c.s,c.y,20*c.s,0,7);ctx.fill()});
+  ctx.save();ctx.translate((W-800)/2,0);
   if(L.bg===0){for(let i=0;i<6;i++){const x=40+i*135;ctx.fillStyle=['#ff8a8a','#ffd36b','#8ad1ff'][i%3];ctx.fillRect(x,70,70,60);
     ctx.fillStyle='#c0392b';ctx.beginPath();ctx.moveTo(x-8,72);ctx.lineTo(x+35,40);ctx.lineTo(x+78,72);ctx.fill();
     ctx.fillStyle='#fff';ctx.fillRect(x+12,88,16,16);ctx.fillRect(x+42,88,16,16)}}
@@ -87,8 +84,9 @@ function drawBG(){
     for(let i=0;i<5;i++){ctx.fillStyle='#5b6b3a';circ(40+i*30,118,14);circ(640+i*30,118,14)}}
   else{for(let i=0;i<10;i++){const h=60+((i*37)%70);ctx.fillStyle=['#4a3f8f','#5d4fb0','#3a2f78'][i%3];ctx.fillRect(i*82,130-h,70,h);
     ctx.fillStyle='#ffe98a';for(let r=0;r<h/18-1;r++)for(let k=0;k<3;k++)if((i+r+k)%2)ctx.fillRect(i*82+8+k*20,130-h+8+r*18,10,10)}}
+  ctx.restore();
   ctx.fillStyle=L.ground;ctx.fillRect(0,130,W,H-130);
-  ctx.fillStyle='rgba(255,255,255,.12)';for(let i=0;i<14;i++)for(let j=0;j<6;j++)if((i+j)%2)ctx.fillRect(i*60,140+j*62,60,62);
+  ctx.fillStyle='rgba(255,255,255,.12)';for(let i=0;i<Math.ceil(W/60)+1;i++)for(let j=0;j<Math.ceil((H-140)/62);j++)if((i+j)%2)ctx.fillRect(i*60,140+j*62,60,62);
 }
 
 // ---------- pickups ----------
