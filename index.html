@@ -22,6 +22,11 @@
   #joyKnob{position:absolute;left:50%;top:50%;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;pointer-events:none;
     background:radial-gradient(circle at 35% 30%,#8fe3ff,#1f63b3);border:4px solid #fff;box-shadow:0 4px 0 #123f73,0 6px 12px rgba(0,0,0,.4)}
   #joy.on #joyKnob{background:radial-gradient(circle at 35% 30%,#b8f0ff,#2f7fe0)}
+  .tbtn{position:fixed;top:8px;width:50px;height:50px;border-radius:50%;border:3px solid #fff;background:rgba(20,10,60,.55);color:#fff;
+    font-size:24px;line-height:1;cursor:pointer;z-index:8;font-family:inherit;box-shadow:0 3px 10px rgba(0,0,0,.35);padding:0}
+  .tbtn:focus-visible{outline:4px solid #ffd21f;outline-offset:2px}
+  #btnPause{left:10px;display:none}#btnMute{left:66px}
+  body.portrait #hud{top:64px}
   #shoutBtn.empty{filter:grayscale(1) brightness(.8)}
   #shoutBtn:active{transform:translateY(4px);box-shadow:0 2px 0 #b34d00}
   .screen{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(30,10,70,.85);z-index:5;padding:12px}
@@ -84,6 +89,8 @@
   <span class="pill" id="hScore"></span>
 </div>
 <div id="joy" tabindex="0" role="group" aria-label="גלגלת תזוזה: גררו לכל כיוון כדי להזיז את הדמות. אפשר גם עם החיצים במקלדת"><span class="ar" style="top:6px;left:50%;margin-left:-8px">▲</span><span class="ar" style="bottom:6px;left:50%;margin-left:-8px">▼</span><span class="ar" style="left:7px;top:50%;margin-top:-10px">◀</span><span class="ar" style="right:7px;top:50%;margin-top:-10px">▶</span><div id="joyKnob"></div></div>
+<button class="tbtn" id="btnPause" aria-label="השהיה">⏸</button>
+<button class="tbtn" id="btnMute" aria-label="השתקה"></button>
 <button id="shoutBtn">📣 צעקה!<br><span id="shoutCount">3</span></button>
 
 <!-- login -->
@@ -127,6 +134,13 @@
 </div></div>
 
 <!-- shop -->
+<div class="screen" id="sPause"><div class="card">
+  <h2>⏸ המשחק מושהה</h2>
+  <p id="pauseInfo"></p>
+  <button class="go" id="btnResume">▶ המשך לשחק</button><br>
+  <button class="go blue" id="btnRestartLv">🔄 התחל את השלב מחדש</button><br>
+  <button class="go gray" id="btnPauseMenu">🏠 תפריט ראשי</button>
+</div></div>
 <div class="screen" id="sShop"><div class="card wide">
   <h2>🛍️ החנות של <span class="hn"></span></h2>
   <div class="shopTop">
@@ -135,7 +149,7 @@
   </div>
   <div class="tabs" id="tabs"></div>
   <div class="grid" id="grid"></div>
-  <button class="go" id="btnShopBack">חזרה ➜</button>
+  <button class="go" id="btnShopBack">חזרה ➜</button> <button class="go gray homeBtn">🏠 תפריט ראשי</button>
 </div></div>
 
 <!-- leaderboard -->
@@ -143,13 +157,14 @@
   <h2>🏆 טבלת המובילים</h2>
   <table class="board"><thead><tr><th>#</th><th>שם</th><th>שלב</th><th>ניקוד</th></tr></thead><tbody id="boardBody"></tbody></table>
   <p class="note">הטבלה של המחשב הזה. מדורגים לפי השלב הכי רחוק, ואז לפי ניקוד.</p>
-  <button class="go" id="btnBoardBack">חזרה ➜</button>
+  <button class="go" id="btnBoardBack">חזרה ➜</button> <button class="go gray homeBtn">🏠 תפריט ראשי</button>
 </div></div>
 
 <div class="screen" id="sLevel"><div class="card">
   <div class="big">🎉</div><h2 id="lvTitle"></h2><p id="lvText"></p>
   <button class="go" id="btnNext">לשלב הבא ➜</button>
-  <button class="go pink" id="btnShopLevel">🛍️ חנות</button>
+  <button class="go pink" id="btnShopLevel">🛍️ חנות</button><br>
+  <button class="go gray homeBtn">🏠 תפריט ראשי</button>
 </div></div>
 
 <div class="screen" id="sOver"><div class="card">
@@ -158,7 +173,7 @@
   <p id="overScore"></p>
   <button class="go" id="btnRetry"></button><br>
   <button class="go pink" id="btnShopOver">🛍️ חנות (קנו מהירות!)</button>
-  <button class="go gray" id="btnMenuOver">תפריט</button>
+  <button class="go gray" id="btnMenuOver">🏠 תפריט ראשי</button>
 </div></div>
 
 <div class="screen" id="sWin"><div class="card">
@@ -168,14 +183,14 @@
   <p id="winBudget" style="font-size:20px;background:#3ccf6e;color:#fff;border-radius:14px;padding:8px">💰 קיבלתם תקציב של <b>100,000 ₪</b> לחנות!</p>
   <p id="winScore" style="font-size:22px;font-weight:bold"></p>
   <button class="go pink" id="btnWinShop">🛍️ לחנות</button><button class="go blue" id="btnWinClip">🎬 הקליפ שוב</button><br>
-  <button class="go" id="btnWinMenu">לתפריט 🔁</button>
+  <button class="go" id="btnWinMenu">🏠 תפריט ראשי</button>
   <button class="go blue" id="btnWinBoard">🏆 טבלה</button>
 </div></div>
 <div class="screen" id="sFinal"><div class="card">
   <div class="big">🏛️👑💰</div><h1>ניצחתם את הכנסת!</h1>
   <p>ראש הממשלה הודה: <b>"טוב נו... קיבלתם תקציב!"</b><br>כל הפוליטיקאים הפכו למעריצים. מי שלא מוותר – מגיע לכל מקום!</p>
   <p id="finalScore" style="font-size:22px;font-weight:bold"></p>
-  <button class="go" id="btnFinalMenu">לתפריט 🔁</button>
+  <button class="go" id="btnFinalMenu">🏠 תפריט ראשי</button>
   <button class="go blue" id="btnFinalBoard">🏆 טבלה</button>
 </div></div>
 <div id="mv"><video id="mvVid" playsinline preload="none"></video><button class="go gray" id="mvSkip">דלג ⏭</button></div>
@@ -203,7 +218,9 @@ const $=id=>document.getElementById(id);
 
 // ---------- sound ----------
 let ac=null;
+let MUTED=localStorage.getItem('msr_mute')==='1';
 function beep(f,d=0.12,type='square',vol=0.08,slide=0){
+  if(MUTED)return;
   try{
     if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();
     const o=ac.createOscillator(),g=ac.createGain();
@@ -328,6 +345,7 @@ const keys={};G.keys=keys;
 addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT')return;
   keys[e.code]=true;
+  if((e.code==='Escape'||e.code==='KeyP')&&(G.state==='play'||G.state==='pause')){e.preventDefault();G.state==='pause'?resumeGame():pauseGame();return}
   if(G.state==='play'){
     if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
     if(e.code==='Space'||e.code==='Enter')shout();
@@ -407,7 +425,7 @@ function hud(){
 }
 function show(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('show',s.id===id));
-  const playing=!id;$('hud').style.display=playing?'flex':'none';sb.style.display=playing?'block':'none';if(typeof joy!=='undefined'){joy.style.display=playing?'block':'none';joyReset()}
+  const playing=!id;$('btnPause').style.display=playing?'block':'none';$('hud').style.display=playing?'flex':'none';sb.style.display=playing?'block':'none';if(typeof joy!=='undefined'){joy.style.display=playing?'block':'none';joyReset()}
 }
 
 // ---------- update ----------
@@ -673,7 +691,7 @@ function playTune(){
 function playSong(){
   stopSong();
   let fell=false;const fb=()=>{if(fell)return;fell=true;if(songAudio)songAudio.pause();songAudio=null;playTune()};
-  try{songAudio=new Audio('victory-song.mp3');songAudio.loop=true;songAudio.onerror=fb;songAudio.play().catch(fb)}catch(e){fb()}
+  try{songAudio=new Audio('victory-song.mp3');songAudio.loop=true;songAudio.muted=MUTED;songAudio.onerror=fb;songAudio.play().catch(fb)}catch(e){fb()}
 }
 function stopSong(){clearTimeout(songTimer);if(songAudio){songAudio.pause();songAudio=null}stopClip()}
 // victory music video (song v2 + kinetic typography), ends with the 100K budget
@@ -1056,8 +1074,41 @@ function draw(){
     ctx.font='bold '+(W<600?24:40)+'px Arial';ctx.lineWidth=6;ctx.strokeStyle='#5a2600';const t1='שלב '+(G.level+1)+' הושלם! '+G.bannerTxt;ctx.strokeText(t1,W/2,235);ctx.fillStyle='#ffd21f';ctx.fillText(t1,W/2,235);
     ctx.font='bold '+(W<600?15:22)+'px Arial';ctx.fillStyle='#fff';const nx=levelCfg(G.level+1);ctx.fillText(nx.final?'⚠️ שלב 10: ראש הממשלה מחכה!':'הבא: שלב '+(G.level+2)+' – יעד '+nx.goal.toLocaleString('en-US')+' ₪'+(G.level+1===2?' • מעכשיו יש לבבות ❤️':''),W/2,280)}
 }
+// ---------- pause / main menu / background music / mute ----------
+function pauseGame(){if(G.state!=='play')return;G.state='pause';for(const k in keys)keys[k]=false;
+  $('pauseInfo').textContent='שלב '+(G.level+1)+'/'+TOTAL+' • 💰 '+(G.levelCash||0).toLocaleString('en-US')+'/'+G.cfg.goal.toLocaleString('en-US')+' ₪';show('sPause')}
+function resumeGame(){if(G.state!=='pause')return;G.state='play';G.invuln=Math.max(G.invuln||0,1);show(null)}
+G.pause=pauseGame;G.resume=resumeGame;
+$('btnPause').onclick=pauseGame;$('btnResume').onclick=resumeGame;
+$('btnRestartLv').onclick=()=>{G.state='play';startLevel(G.level);show(null)};
+$('btnPauseMenu').onclick=()=>goMenu();
+document.querySelectorAll('.homeBtn').forEach(b=>b.onclick=()=>{stopSong();goMenu()});
+addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});
+// cheerful looping chiptune while playing (WebAudio, no file needed)
+const BGM={timer:null,next:0,step:0,on:false,gain:null};
+const BG_MEL=[0,4,7,12,7,4,9,7, 5,9,12,9,7,4,2,4, 0,4,7,12,14,12,9,7, 5,4,2,4,0,-1,0,-1];
+const BG_BASS=[0,0,-5,-5,-3,-3,-7,-5];
+function bgNote(t,f,d,type,vol){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(BGM.gain);o.start(t);o.stop(t+d+.02)}
+function bgSchedule(){const sp=0.16,base=523.25;
+  while(BGM.next<ac.currentTime+0.3){const i=BGM.step,t=BGM.next,m=BG_MEL[i%32];
+    if(m>=0)bgNote(t,base*Math.pow(2,m/12),sp*.9,'square',.035);
+    if(i%4===0)bgNote(t,130.81*Math.pow(2,BG_BASS[(i>>2)%8]/12),sp*3.6,'triangle',.07);
+    if(i%2===0)bgNote(t,i%8===4?220:70,.06,i%8===4?'square':'sine',i%8===4?.02:.09);
+    BGM.next+=sp;BGM.step++}}
+function bgm(want){
+  if(want===BGM.on)return;BGM.on=want;
+  if(want){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+      if(!BGM.gain){BGM.gain=ac.createGain();BGM.gain.connect(ac.destination)}BGM.gain.gain.value=1;BGM.next=ac.currentTime+.05;
+      BGM.timer=setInterval(bgSchedule,80);bgSchedule()}catch(e){BGM.on=false}}
+  else{clearInterval(BGM.timer);BGM.timer=null;if(BGM.gain)BGM.gain.gain.value=0}}
+function setMute(m){MUTED=m;localStorage.setItem('msr_mute',m?'1':'0');$('btnMute').textContent=m?'🔇':'🔊';
+  $('btnMute').setAttribute('aria-label',m?'הפעלת צליל':'השתקה');$('mvVid').muted=m;if(songAudio)songAudio.muted=m;if(m)bgm(false)}
+$('btnMute').onclick=()=>setMute(!MUTED);setMute(MUTED);G.setMute=setMute;G.bgmOn=()=>BGM.on;
 let last=performance.now();
 function loop(now){
+  bgm(!MUTED&&(G.state==='play'||G.state==='banner')&&!$('mv').classList.contains('show'));
+  document.body.classList.toggle('portrait',W<600);
   const dt=Math.min(.05,(now-last)/1000);last=now;
   try{update(dt);draw()}catch(e){console.error(e)}
   requestAnimationFrame(loop);
