@@ -15,6 +15,13 @@
   #shoutBtn{position:fixed;bottom:22px;left:22px;width:112px;height:112px;border-radius:50%;border:5px solid #fff;
     background:radial-gradient(circle at 35% 30%,#ffd84d,#ff7a1a);color:#5a2600;font-size:20px;font-weight:bold;
     box-shadow:0 6px 0 #b34d00,0 10px 20px rgba(0,0,0,.4);display:none;touch-action:none;font-family:inherit;line-height:1.15}
+  #joy{position:fixed;bottom:18px;right:18px;width:150px;height:150px;border-radius:50%;background:rgba(20,10,60,.35);border:5px solid #fff;
+    box-shadow:0 6px 18px rgba(0,0,0,.4);display:none;touch-action:none;z-index:6;user-select:none;-webkit-user-select:none}
+  #joy:focus-visible{outline:5px solid #ffd21f;outline-offset:3px}
+  #joy .ar{position:absolute;color:#fff;font-size:20px;line-height:1;opacity:.9;text-shadow:0 1px 2px #000;pointer-events:none}
+  #joyKnob{position:absolute;left:50%;top:50%;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle at 35% 30%,#8fe3ff,#1f63b3);border:4px solid #fff;box-shadow:0 4px 0 #123f73,0 6px 12px rgba(0,0,0,.4)}
+  #joy.on #joyKnob{background:radial-gradient(circle at 35% 30%,#b8f0ff,#2f7fe0)}
   #shoutBtn.empty{filter:grayscale(1) brightness(.8)}
   #shoutBtn:active{transform:translateY(4px);box-shadow:0 2px 0 #b34d00}
   .screen{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(30,10,70,.85);z-index:5;padding:12px}
@@ -76,6 +83,7 @@
   <span class="pill" id="hWallet"></span>
   <span class="pill" id="hScore"></span>
 </div>
+<div id="joy" tabindex="0" role="group" aria-label="גלגלת תזוזה: גררו לכל כיוון כדי להזיז את הדמות. אפשר גם עם החיצים במקלדת"><span class="ar" style="top:6px;left:50%;margin-left:-8px">▲</span><span class="ar" style="bottom:6px;left:50%;margin-left:-8px">▼</span><span class="ar" style="left:7px;top:50%;margin-top:-10px">◀</span><span class="ar" style="right:7px;top:50%;margin-top:-10px">▶</span><div id="joyKnob"></div></div>
 <button id="shoutBtn">📣 צעקה!<br><span id="shoutCount">3</span></button>
 
 <!-- login -->
@@ -337,6 +345,14 @@ cv.addEventListener('pointerdown',e=>{ptr=toLogical(e);cv.setPointerCapture(e.po
 cv.addEventListener('pointermove',e=>{if(ptr)ptr=toLogical(e)});
 ['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>{ptr=null}));
 const sb=$('shoutBtn');
+// accessible virtual joystick: drag in any direction; speed follows how far you push (gentle push = slow, precise)
+const joy=$('joy'),knob=$('joyKnob');let joyV=null,joyId=null;G.joy=()=>joyV;
+function joySet(e){const r=joy.getBoundingClientRect(),R=r.width/2-24;let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+  const d=Math.hypot(dx,dy);if(d>R){dx*=R/d;dy*=R/d}knob.style.transform='translate('+dx+'px,'+dy+'px)';joyV=Math.hypot(dx,dy)<R*.15?{x:0,y:0}:{x:dx/R,y:dy/R}}
+function joyReset(){joyId=null;joyV=null;knob.style.transform='';joy.classList.remove('on')}
+joy.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();joyId=e.pointerId;try{joy.setPointerCapture(e.pointerId)}catch(_){};joy.classList.add('on');joySet(e);if(navigator.vibrate)navigator.vibrate(10)});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joySet(e)});
+['pointerup','pointercancel','lostpointercapture'].forEach(n=>joy.addEventListener(n,e=>{if(e.pointerId===joyId)joyReset()}));
 sb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();shout()});
 
 function shout(){
@@ -396,7 +412,7 @@ function hud(){
 }
 function show(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('show',s.id===id));
-  const playing=!id;$('hud').style.display=playing?'flex':'none';sb.style.display=playing?'block':'none';
+  const playing=!id;$('hud').style.display=playing?'flex':'none';sb.style.display=playing?'block':'none';if(typeof joy!=='undefined'){joy.style.display=playing?'block':'none';joyReset()}
 }
 
 // ---------- update ----------
@@ -411,6 +427,7 @@ function update(dt){
   if(keys.ArrowRight||keys.KeyD)mx+=1;
   if(keys.ArrowUp||keys.KeyW)my-=1;
   if(keys.ArrowDown||keys.KeyS)my+=1;
+  if(joyV&&!mx&&!my){mx=joyV.x;my=joyV.y}
   if(ptr&&!mx&&!my){const dx=ptr.x-p.x,dy=ptr.y-p.y,d=Math.hypot(dx,dy);if(d>8){mx=dx/d;my=dy/d}}
   const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m}
   p.x=Math.max(25,Math.min(W-25,p.x+mx*G.speed*dt));
