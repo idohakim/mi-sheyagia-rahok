@@ -253,12 +253,12 @@ const WORLDS=[
 ];
 let hero='m';const HEROES={m:{name:'יונתן',emoji:'👦'},f:{name:'הדס',emoji:'👧'}};
 const g=(m,f)=>hero==='f'?f:m,HN=()=>HEROES[hero].name;
-const TOTAL=10,COIN_N=[5,6,7,8,9,10,12,14,16,20],BASE_SPEED=200,MAX_SPEED=480,MAX_SHOUTS=3,MAX_LIVES=5,SHOUT_R=150;
+const TOTAL=10,COIN_N=[5,6,7,8,9,10,12,14,16,40],BASE_SPEED=200,MAX_SPEED=480,MAX_SHOUTS=3,MAX_LIVES=5,SHOUT_R=150;
 // 10 levels, easy -> hard. Goal = money earned in the level, doubling: 10, 20, 40 ... 5,120 ₪. Level 10 = boss: the Prime Minister + politicians.
 function levelCfg(i){
   i=Math.max(0,Math.min(TOTAL-1,i));const fin=i===TOTAL-1,w=fin?WORLDS[5]:WORLDS[Math.min(4,Math.floor(i/2))],goal=10*Math.pow(2,i);
   return {name:fin?'הבוס: ראש הממשלה':w.name,world:w,bonus:true,final:fin,goal,coinV:Math.ceil(goal/COIN_N[i]),
-    downers:fin?6:2+i,speed:fin?175:70+i*13,hearts:i>=2,boss:false};
+    downers:fin?10:2+i,speed:fin?215:70+i*13,hearts:i>=2&&!fin,boss:false};
 }
 function cpOf(l){return l>=8?l:l-(l%2)} // checkpoint = first level of each world
 const DOWN_TALK=()=>[g('לא תצליח!','לא תצליחי!'),g('תהיה ריאלי...','תהיי ריאלית...'),'חלומות זה לא כסף!',g('מי אתה בכלל?','מי את בכלל?'),'זה לא בשבילך!',g('עזוב, אין סיכוי','עזבי, אין סיכוי'),g('יאללה, תוותר','יאללה, תוותרי'),'איזה בגדים מצחיקים'];
@@ -383,13 +383,13 @@ function shout(){
       const a=Math.atan2(d.y-p.y,d.x-p.x);d.vx=Math.cos(a)*160;d.vy=Math.sin(a)*160-60;n++;
     }
   });
-  if(n){G.score+=50*n;sfx.fan();popText(p.x,p.y-90,'+'+50*n+' מעריצים!','#ff3d9a');if(earn((G.cfg.bonus?Math.round(G.cfg.coinV*1.5):3)*n))return}
+  if(n){G.score+=50*n;sfx.fan();popText(p.x,p.y-90,'+'+50*n+' מעריצים!','#ff3d9a');if(earn((G.cfg.final?Math.round(G.cfg.coinV*.5):G.cfg.bonus?Math.round(G.cfg.coinV*1.5):3)*n))return}
   for(let i=G.shots.length-1;i>=0;i--){const s=G.shots[i];if(dist(s,p)<180){G.shots.splice(i,1);G.score+=5;G.fx.push({type:'text',x:s.x,y:s.y,txt:'💖',col:'#ff3d9a',life:.8})}}
   const B=G.boss;
-  if(B&&B.pm&&!B.defeated&&dist(B,p)<240&&B.stunT<=0){
-    B.stunT=2.5;B.hitT=.5;G.score+=100;const a=Math.atan2(B.y-p.y,B.x-p.x);B.vx=Math.cos(a)*260;B.vy=Math.sin(a)*260;
-    B.talk=pick(['טוב טוב... קחו קצת!','אוקיי, נמצא תקציב!','רגע, אל תצעקו!']);B.talkT=1.6;popText(B.x,B.y-90,'+'+G.cfg.coinV*2+' ₪','#ffb300');
-    if(earn(G.cfg.coinV*2))return;
+  if(B&&B.pm&&!B.defeated&&dist(B,p)<200&&B.stunT<=0&&!(B.stunCd>G.t)){
+    B.stunT=1.2;B.stunCd=G.t+4;B.hitT=.5;G.score+=100;const a=Math.atan2(B.y-p.y,B.x-p.x);B.vx=Math.cos(a)*260;B.vy=Math.sin(a)*260;
+    B.talk=pick(['טוב טוב... קחו קצת!','אוקיי, נמצא תקציב!','רגע, אל תצעקו!']);B.talkT=1.6;popText(B.x,B.y-90,'+'+G.cfg.coinV+' ₪','#ffb300');
+    if(earn(G.cfg.coinV))return;
   }
   else if(B&&!B.pm&&!B.defeated&&dist(B,p)<240){
     B.hp--;B.hitT=.5;G.score+=100;
@@ -405,6 +405,7 @@ G.shout=shout;
 function addMoney(v){if(me){me.wallet+=v}}
 function hurt(p){
   G.lives--;G.invuln=2;sfx.hurt();
+  if(G.cfg&&G.cfg.final&&G.boss&&!G.boss.defeated&&G.levelCash>0){const tax=Math.ceil(G.levelCash*.15);G.levelCash-=tax;popText(p.x,p.y-120,'מס! -'+tax+' ₪','#ff4040')}
   p.talk='אאוץ\'! ביקורת!';p.talkT=1.2;
   popText(p.x,p.y-90,'-1 ❤️','#ff4040');hud();
   if(G.lives<=0){gameOver();return true}
@@ -463,7 +464,7 @@ function update(dt){
   }
   // stars = good deeds = +1 shout
   G.starTimer-=dt;
-  if(G.starTimer<=0&&G.stars.length<(L.boss||L.final?2:1)){const s=freeSpot(140);G.stars.push({x:s.x,y:s.y,life:7});G.starTimer=L.boss?rnd(1.5,2.5):L.final?rnd(2.5,3.5):rnd(5,8)}
+  if(G.starTimer<=0&&G.stars.length<(L.boss?2:1)){const s=freeSpot(140);G.stars.push({x:s.x,y:s.y,life:7});G.starTimer=L.boss?rnd(1.5,2.5):L.final?rnd(5,7):rnd(5,8)}
   for(let i=G.stars.length-1;i>=0;i--){
     const s=G.stars[i];s.life-=dt;
     if(dist(s,feet)<38){G.stars.splice(i,1);G.score+=30;sfx.star();
@@ -488,15 +489,21 @@ function update(dt){
     if(B.defeated){B.y-=dt*20;B.doneT-=dt;if(B.doneT<=0){winGame();return}}
     else if(B.stunT>0){B.stunT-=dt;B.x=Math.max(60,Math.min(W-60,B.x+B.vx*dt));B.y=Math.max(170,Math.min(H-50,B.y+B.vy*dt));B.vx*=.95;B.vy*=.95}
     else{
-      const dx=p.x-B.x,dy=(p.y-30)-B.y,dd=Math.hypot(dx,dy)||1,bs=B.pm?75:45+(B.max-B.hp)*4;
+      if(B.pm){const ph=G.levelCash>=L.goal*.66?3:G.levelCash>=L.goal*.33?2:1;if(ph>(B.phase||1)){B.phase=ph;B.talk=ph===2?'עכשיו אני כועס! 😠':'מצב חירום! מסים לכולם! 🔥';B.talkT=2;G.fx.push({type:'wave',x:B.x,y:B.y,r:20,life:.6,col:'#ff3030'});sfx.hurt()}}
+      const PH=B.pm?(B.phase||1):0,dx=p.x-B.x,dy=(p.y-30)-B.y,dd=Math.hypot(dx,dy)||1,bs=B.pm?[0,110,135,165][PH]:45+(B.max-B.hp)*4;
       B.vx+=((dx/dd)*bs-B.vx)*dt*1.5;B.vy+=((dy/dd)*bs-B.vy)*dt*1.5;
       B.x=Math.max(60,Math.min(W-60,B.x+B.vx*dt));B.y=Math.max(170,Math.min(H-50,B.y+B.vy*dt));
       B.shootT-=dt;
       if(B.shootT<=0){
-        const n=B.pm?2:B.hp<=4?2:1;
+        B.vol=(B.vol||0)+1;
+        if(B.pm){const n=[0,3,4,5][PH],sp=[0,210,240,270][PH],spread=.32,a0=Math.atan2(dy,dx);
+          for(let k=0;k<n;k++){const a=a0+(k-(n-1)/2)*spread+rnd(-.06,.06);G.shots.push({x:B.x,y:B.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,txt:pick(PM_TALK())})}
+          if(PH===3&&B.vol%3===0)for(let k=0;k<10;k++){const a=k/10*Math.PI*2;G.shots.push({x:B.x,y:B.y,vx:Math.cos(a)*190,vy:Math.sin(a)*190,txt:'מס!'})}
+          B.shootT=[0,1.3,1.0,.8][PH];}
+        else{const n=B.hp<=4?2:1;
         for(let k=0;k<n;k++){const a=Math.atan2(dy,dx)+(k?0.4:0)+rnd(-.15,.15);
-          const sp=B.pm?165:145;G.shots.push({x:B.x,y:B.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,txt:pick(B.pm?PM_TALK():BOSS_TALK())})}
-        B.shootT=B.pm?1.8:B.hp<=4?2:2.4;beep(160,.15,'square',.05);
+          G.shots.push({x:B.x,y:B.y,vx:Math.cos(a)*145,vy:Math.sin(a)*145,txt:pick(BOSS_TALK())})}
+        B.shootT=B.hp<=4?2:2.4;}beep(160,.15,'square',.05);
       }
       if(B.talkT<=-3){B.talk=pick(B.pm?PM_TALK():BOSS_TALK());B.talkT=1.6}
       if(dd<62&&G.invuln<=0){B.x-=dx/dd*100;B.y-=dy/dd*100;if(hurt(p))return}
@@ -511,7 +518,7 @@ function update(dt){
   const active=G.downers.filter(d=>!d.fan).length;
   G.spawnTimer-=dt;
   const want=L.boss?(B&&!B.defeated?3:0):(L.final&&B&&B.defeated?0:L.downers);
-  if(active<want&&G.spawnTimer<=0){addDowner(true);G.spawnTimer=L.boss?4:2}
+  if(active<want&&G.spawnTimer<=0){addDowner(true);G.spawnTimer=L.boss?4:L.final?1:2}
   for(let i=G.downers.length-1;i>=0;i--){
     const d=G.downers[i];d.ph+=dt*3;
     d.talkT-=dt;if(d.talkT<-2.5&&!d.fan){d.talk=pick(d.pol?POL_TALK():DOWN_TALK());d.talkT=1.8}
