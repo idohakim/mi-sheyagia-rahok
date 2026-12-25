@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="he"><head><meta charset="utf-8"><title>loading</title>
+<style>body{margin:0;background:#111}canvas{width:960px;height:540px;display:block}</style></head><body>
+<canvas id="v" width="1920" height="1080"></canvas>
+<script src="game-draw.js"></script><script src="motion.js"></script>
+<script>
+(async()=>{
+  for(const [n,u] of [['AlmL','ALMONI-TZAR-LIGHT-AAA.OTF'],['AlmB','ALMONI-TZAR-BOLD-AAA.OTF'],['AlmU','ALMONI-TZAR-ULTRABOLD-AAA.OTF']]){
+    const f=new FontFace(n,'url(/fonts/'+u+')');await f.load();document.fonts.add(f)}
+  ctx=document.getElementById('v').getContext('2d');
+  window.show=t=>{frame(t);return 'ok'};
+  const q=new URLSearchParams(location.search);
+  if(q.has('render')){const fps=30,from=+(q.get('from')||0),to=+(q.get('to')||DUR*fps);
+    for(let f=from;f<to;f++){frame(f/fps);const b=await new Promise(r=>ctx.canvas.toBlob(r,'image/jpeg',.93));
+      await fetch('/frame?i='+f,{method:'POST',body:b});if(f%30===0)document.title='f'+f}
+    document.title='done';return}
+  frame(+(q.get('t')||0));document.title='ready';
+})().catch(e=>{document.title='ERR '+e.message;console.error(e)});
+</script></body></html>
