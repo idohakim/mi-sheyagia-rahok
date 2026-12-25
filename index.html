@@ -627,7 +627,7 @@ $('btnWinBoard').onclick=()=>{boardReturn='sWin';openBoard()};
 $('btnBoardBack').onclick=()=>show(boardReturn);
 // ---------- shared leaderboard (Firebase Firestore over REST; only name, hero, level and score are sent, never the email) ----------
 // To switch it on: put your Firebase web app's projectId and apiKey here (see LEADERBOARD-SETUP.md).
-const CLOUD={projectId:'',apiKey:''};
+const CLOUD={projectId:'mi-sheyagia-rahok',apiKey:'AIzaSyBlxHh012w5qQVnxt6YJk0TSYRJs6_HJLs'}; // public web key, protected by firestore.rules
 const cloudOn=()=>!!(CLOUD.projectId&&CLOUD.apiKey);
 const cloudBase=()=>'https://firestore.googleapis.com/v1/projects/'+CLOUD.projectId+'/databases/(default)/documents';
 function cloudId(){if(!me.uid){me.uid=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).replace(/-/g,'');savePlayer()}return me.uid}
