@@ -28,7 +28,7 @@ function rays(c1,c2,rot,n=18,cx=CX,cy=CY){fill(c1);ctx.save();ctx.translate(cx,c
   const g=ctx.createRadialGradient(cx,cy,0,cx,cy,1100);g.addColorStop(0,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(-300,-300,VW+600,VH+600)}
 const CH_COL=[['#ff595e','#ff924c'],['#1982c4','#4cc9f0'],['#38b000','#8ac926'],['#6a4c93','#9b5de5'],['#ff4fa3','#ff85c0']];
 const chorusBG=(t,ci)=>{const[a,b]=CH_COL[ci%5];rays(a,b,t*.9,20)};
-function world(i,t,scroll=0){G.state='play';G.level=i*10;
+function world(i,t,scroll=0){G.state='play';G.level=Math.min(9,i*2);
   G.clouds=[0,1,2,3].map(j=>({x:(((j*230+t*25+scroll)%1000)+1000)%1000-100,y:28+(j*17)%40,s:.8+(j%2)*.3}));
   ctx.save();ctx.scale(2.4,2.4);ctx.translate(-((scroll%800)+800)%800,-25);drawBG();if(scroll){ctx.translate(800,0);drawBG()}ctx.restore()}
 function cam(z=1,rot=0,ox=0,oy=0,px=CX,py=CY){ctx.translate(px+ox,py+oy);ctx.rotate(rot);ctx.scale(z,z);ctx.translate(-px,-py)}
@@ -40,7 +40,7 @@ function kid(x,y,s,o={}){ctx.save();ctx.translate(x,y);if(o.rot)ctx.rotate(o.rot
   drawDanny({hero:o.h||'m',eq:o.eq||{},face:o.face||1,t:o.t||0,walk:o.walk||0,shouting:!!o.shout});ctx.restore()}
 function downer(x,y,s,o={}){G.t=o.t||0;ctx.save();ctx.translate(x,y);if(o.rot)ctx.rotate(o.rot);ctx.scale(s*(o.sx||1),s*(o.sy||1));
   drawDowner({x:0,y:0,ph:o.ph||0,fan:!!o.fan,hue:o.hue??220,talkT:0});ctx.restore()}
-function bossD(x,y,s,o={}){G.t=o.t||0;ctx.save();ctx.translate(x,y);ctx.scale(s*(o.sx||1),s*(o.sy||1));drawBoss({x:0,y:0,ph:o.ph||0,hitT:0,defeated:!!o.def,talkT:0});ctx.restore()}
+function bossD(x,y,s,o={}){G.t=o.t||0;ctx.save();ctx.translate(x,y);ctx.scale(s*(o.sx||1),s*(o.sy||1));drawBoss({pm:true,x:0,y:0,ph:o.ph||0,hitT:0,stunT:0,defeated:!!o.def,talkT:0});ctx.restore()}
 function coin(x,y,r,spin){ctx.save();ctx.translate(x,y);ctx.scale(Math.max(.15,Math.abs(Math.cos(spin))),1);
   ctx.fillStyle='#c98a00';ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.fillStyle='#ffc300';ctx.beginPath();ctx.arc(0,0,r*.84,0,7);ctx.fill();
   ctx.fillStyle='#c98a00';ctx.font=`${r*1.1}px AlmU`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('₪',0,r*.05);ctx.restore()}
@@ -130,7 +130,7 @@ K('*הלו!*',[.06],2.2,{style:'ultra',size:340,y:420});
 K('שומעים *אותנו?*',[2.28,2.94],4.0,{y:880,size:130});
 K('זה *יונתן* ו*הדס*!',[4.08,4.74,5.56],6.5,{y:170,size:130});
 K('*מי* *שיגיע* *רחוק*',[6.55,6.7,6.85],7.95,{style:'drop',size:210,y:470});
-K('50 שלבים • 2 גיבורים • חלום אחד',[7.1,7.15,7.2,7.25,7.3,7.35,7.4,7.45],7.95,{size:62,y:680});
+K('10 שלבים • 2 גיבורים • חלום אחד',[7.1,7.15,7.2,7.25,7.3,7.35,7.4,7.45],7.95,{size:62,y:680});
 K('קמתי *בבוקר*',[8.1,8.76],9.5,{y:170});
 K('עם חלום *ענק* בכיס',[9.54,9.68,10.2,10.66],11.1,{y:170});
 K('אמרו לי:',[11.14],14.75,{size:72,y:90,style:'pop'});
@@ -154,7 +154,7 @@ K('אני מאמין *בעצמי*',[45.56,45.88,46.52],47.48,{y:170});
 K('ו...',[47.48],50.35,{y:200,size:160});
 K('*אמרתי* *לכם!*',[50.42,50.5],51.0,{style:'ultra',size:300,y:450});
 K('ו*אמרתי* לכם',[52.96,54.14],54.7,{y:200,size:110});
-K('*חמישים* שלבים',[54.72,55.32],55.8,{y:920,size:130});
+K('*עשרה* שלבים',[54.72,55.32],55.8,{y:920,size:130});
 K('ומורידי־ידיים *בכל* *פינה*',[55.8,56.84,57.22],57.6,{y:140});
 K('"אין *סיכוי*!"',[57.62,58.2],58.8,{y:140,col:'#e8ecf5',stroke:'#4a4f66'});
 K('"תהיה *ריאלי*!"',[58.84,59.1],59.6,{y:140,col:'#e8ecf5',stroke:'#4a4f66'});
@@ -313,7 +313,7 @@ sc(51.0,54.7,(t)=>{const k=prog(t,51.0,51.5),c=Math.cos(k*Math.PI);fill('#120d2e
   if(c>0){chorusBG(t,3);jumpers(t)}else school(t);ctx.restore();
   if(t>52.96){[52.96,54.14].forEach((ti,j)=>{const d=t-ti;if(d<0||d>.8)return;ctx.save();ctx.globalAlpha=1-d/.8;ctx.translate(CX,200);ctx.scale(1+d*1.4,1+d*1.4);ctx.font='110px AlmB';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillText(j?'לכם':'ואמרתי',0,0);ctx.restore()})}});
 sc(54.7,55.8,(t,l)=>{ctx.save();cam(lerp(1,1.15,eIO(l/1.1)));grad('#2d1b4e','#6a4c93');sparkles(t,30,3);
-  const n=Math.round(lerp(1,50,eIO(prog(t,54.75,55.45))));const pk=wob(t,55.45,.2,7,18);ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';
+  const n=Math.round(lerp(1,10,eIO(prog(t,54.75,55.45))));const pk=wob(t,55.45,.2,7,18);ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';
   ctx.font='110px AlmB';ctx.fillStyle='#fff';ctx.fillText('שלב',CX,250);ctx.save();ctx.translate(CX,560);ctx.scale(pk[0],pk[1]);ctx.font='480px AlmU';ctx.lineWidth=44;ctx.lineJoin='round';ctx.strokeStyle=NAVY;ctx.strokeText(String(n),0,0);ctx.fillStyle=YEL;ctx.fillText(String(n),0,0);ctx.restore();ctx.restore()});
 
 // downers + bubbles + "I'll make it!" (55.8–63.3), one continuous set
@@ -363,7 +363,7 @@ sc(75.7,79.0,(t)=>{const frz=t>=75.78&&t<76.42;ctx.save();if(t<76.42&&t>=75.78)c
   let x=960,f=-1,walk=t*28,rot=Math.sin(t*14)*.07;if(t>77.8){x=lerp(960,1300,eIO(prog(t,77.8,78.6)));f=1;walk=t*30;rot=.08}if(t>78.6){walk=0;rot=0}
   kid(x,1050-(t>78.6?Math.abs(Math.sin(t*10))*50:0),3.8,{h:'f',face:f,t,walk,rot,shout:t>78.6});ctx.restore();
   if(frz){ctx.fillStyle='rgba(90,90,110,.4)';ctx.fillRect(0,0,VW,VH);ctx.fillStyle='#fff';rr(80,80,34,110,8);ctx.fill();rr(136,80,34,110,8);ctx.fill()}});
-sc(79.0,86.7,(t)=>{const camY=t>85.54?-eOut(prog(t,85.54,86.3))*40:0;ctx.save();cam(1+(t>85.54?.06*eOut(prog(t,85.54,86.3)):0),0,0,camY);world(3,t);
+sc(79.0,86.7,(t)=>{const camY=t>85.54?-eOut(prog(t,85.54,86.3))*40:0;ctx.save();cam(1+(t>85.54?.06*eOut(prog(t,85.54,86.3)):0),0,0,camY);world(5,t);
   const resp=[81.86,83.74],up=resp.some(r=>t>r&&t<r+.6)||t>85.54;
   for(let i=0;i<7;i++){const x=150+i*270,j=up?Math.abs(Math.sin((t-79)*8+i))*80:Math.abs(Math.sin(t*3+i))*10;downer(x,860-j,2.4,{fan:true,t:t+i})}
   const bx=lerp(2200,1700,eOut(prog(t,82.3,82.9)));if(t>82.3){const bh=(t>83.74&&t<84.3)?Math.sin(prog(t,83.74,84.3)*Math.PI)*60:t>85.54?Math.abs(Math.sin((t-85.54)*8))*90:0;bossD(bx,1010-64*1.8-bh,1.8,{t,def:t>83.74})}
