@@ -1,0 +1,25 @@
+rules_version = '2';
+// Shared leaderboard for "מי שיגיע רחוק": anyone can read; a player can only create a valid row
+// or raise their own score. Name and hero cannot be changed afterwards, and nobody can delete.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function valid(d) {
+      return d.keys().hasOnly(['name', 'hero', 'bestLevel', 'bestScore'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 16
+        && d.hero in ['m', 'f']
+        && d.bestLevel is int && d.bestLevel >= 0 && d.bestLevel <= 10
+        && d.bestScore is int && d.bestScore >= 0 && d.bestScore <= 100000;
+    }
+    match /leaderboard/{id} {
+      allow read: if true;
+      allow create: if id.size() >= 16 && id.size() <= 40 && valid(request.resource.data);
+      allow update: if valid(request.resource.data)
+        && request.resource.data.name == resource.data.name
+        && request.resource.data.hero == resource.data.hero
+        && request.resource.data.bestLevel >= resource.data.bestLevel
+        && request.resource.data.bestScore >= resource.data.bestScore;
+      allow delete: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

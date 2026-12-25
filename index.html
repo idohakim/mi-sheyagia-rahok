@@ -108,7 +108,7 @@
     <div class="err" id="loginErr"></div>
     <button class="go" type="submit">כניסה 🚀</button>
   </form>
-  <p class="note">הפרטים נשמרים רק במחשב הזה. בטבלת המובילים מופיע רק השם, לא המייל.</p>
+  <p class="note">המייל נשמר רק במכשיר הזה ולא נשלח לשום מקום. בטבלת המובילים המשותפת כל השחקנים רואים רק את השם (עדיף כינוי), הדמות, השלב והניקוד.</p>
 </div></div>
 
 <!-- menu -->
@@ -155,8 +155,9 @@
 <!-- leaderboard -->
 <div class="screen" id="sBoard"><div class="card">
   <h2>🏆 טבלת המובילים</h2>
+  <div class="tabs" style="justify-content:center;margin:4px 0"><button class="tab on" id="tabAll">🌍 כל השחקנים</button> <button class="tab" id="tabLocal">💻 במכשיר הזה</button></div>
   <table class="board"><thead><tr><th>#</th><th>שם</th><th>שלב</th><th>ניקוד</th></tr></thead><tbody id="boardBody"></tbody></table>
-  <p class="note">הטבלה של המחשב הזה. מדורגים לפי השלב הכי רחוק, ואז לפי ניקוד.</p>
+  <p class="note" id="boardNote"></p>
   <button class="go" id="btnBoardBack">חזרה ➜</button> <button class="go gray homeBtn">🏠 תפריט ראשי</button>
 </div></div>
 
@@ -540,7 +541,7 @@ G.update=update;
 const CHEERS=['יופי!','אלוף!','תותח!','עוד אחד!','בום!','מעולה!','אין עליך!','ככה עושים את זה!'];
 function recordBest(reached){
   if(!me)return;
-  me.bestLevel=Math.max(me.bestLevel||0,reached);me.bestScore=Math.max(me.bestScore||0,G.score);savePlayer();
+  me.bestLevel=Math.max(me.bestLevel||0,reached);me.bestScore=Math.max(me.bestScore||0,G.score);savePlayer();cloudPush();
 }
 function levelDone(){
   const bonus=50+10*G.level,cash=5+G.level;G.score+=bonus;addMoney(cash);sfx.win();
@@ -624,16 +625,46 @@ let boardReturn='sMenu';
 $('btnBoard').onclick=()=>{boardReturn='sMenu';openBoard()};
 $('btnWinBoard').onclick=()=>{boardReturn='sWin';openBoard()};
 $('btnBoardBack').onclick=()=>show(boardReturn);
-function openBoard(){
-  players=DB.load();
-  const list=Object.values(players).filter(p=>p.bestLevel>0||p.bestScore>0)
-    .sort((a,b)=>(b.bestLevel-a.bestLevel)||(b.bestScore-a.bestScore)).slice(0,15);
-  const medals=['🥇','🥈','🥉'];
-  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  $('boardBody').innerHTML=list.length?list.map((p,i)=>`<tr class="${me&&p.email===me.email?'me':''}"><td>${medals[i]||i+1}</td><td>${(HEROES[p.hero]||HEROES.m).emoji} ${esc(p.name)}</td><td>${p.bestLevel>=TOTAL?'👑 '+TOTAL:p.bestLevel}</td><td>${p.bestScore}</td></tr>`).join('')
+// ---------- shared leaderboard (Firebase Firestore over REST; only name, hero, level and score are sent, never the email) ----------
+// To switch it on: put your Firebase web app's projectId and apiKey here (see LEADERBOARD-SETUP.md).
+const CLOUD={projectId:'',apiKey:''};
+const cloudOn=()=>!!(CLOUD.projectId&&CLOUD.apiKey);
+const cloudBase=()=>'https://firestore.googleapis.com/v1/projects/'+CLOUD.projectId+'/databases/(default)/documents';
+function cloudId(){if(!me.uid){me.uid=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).replace(/-/g,'');savePlayer()}return me.uid}
+const cleanName=n=>String(n||'').replace(/[<>"&]/g,'').trim().slice(0,16)||'שחקן';
+let cloudTimer=null;
+function cloudPush(){if(!cloudOn()||!me||!(me.bestLevel>0||me.bestScore>0))return;clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>{
+  const lv=Math.min(TOTAL,me.bestLevel|0),sc=Math.min(100000,me.bestScore|0);if(me.cloudLv===lv&&me.cloudSc===sc&&me.cloudName===cleanName(me.name))return;
+  const body={fields:{name:{stringValue:cleanName(me.name)},hero:{stringValue:me.hero==='f'?'f':'m'},bestLevel:{integerValue:String(lv)},bestScore:{integerValue:String(sc)}}};
+  fetch(cloudBase()+'/leaderboard/'+cloudId()+'?key='+CLOUD.apiKey,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    .then(r=>{if(r.ok){me.cloudLv=lv;me.cloudSc=sc;me.cloudName=cleanName(me.name);savePlayer()}}).catch(()=>{})},800)}
+async function cloudTop(){
+  const q={structuredQuery:{from:[{collectionId:'leaderboard'}],orderBy:[{field:{fieldPath:'bestLevel'},direction:'DESCENDING'}],limit:200}};
+  const r=await fetch(cloudBase()+':runQuery?key='+CLOUD.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(q)});
+  if(!r.ok)throw new Error('cloud '+r.status);
+  return (await r.json()).filter(x=>x.document).map(x=>{const f=x.document.fields||{},id=x.document.name.split('/').pop();
+    return {id,name:(f.name||{}).stringValue||'?',hero:(f.hero||{}).stringValue||'m',bestLevel:+((f.bestLevel||{}).integerValue||0),bestScore:+((f.bestScore||{}).integerValue||0)}})}
+let boardTab='all';
+function boardRows(list,isMe){
+  const medals=['🥇','🥈','🥉'],esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  list=list.filter(p=>p.bestLevel>0||p.bestScore>0).map(p=>Object.assign({},p,{bestLevel:Math.min(TOTAL,p.bestLevel|0)}))
+    .sort((a,b)=>(b.bestLevel-a.bestLevel)||(b.bestScore-a.bestScore)).slice(0,20);
+  $('boardBody').innerHTML=list.length?list.map((p,i)=>`<tr class="${isMe(p)?'me':''}"><td>${medals[i]||i+1}</td><td>${(HEROES[p.hero]||HEROES.m).emoji} ${esc(p.name)}</td><td>${p.bestLevel>=TOTAL?'👑 '+TOTAL:p.bestLevel}</td><td>${p.bestScore}</td></tr>`).join('')
     :'<tr><td colspan="4">עוד אין שיאים. תהיו הראשונים! 🚀</td></tr>';
-  show('sBoard');
 }
+async function renderBoard(){
+  $('tabAll').classList.toggle('on',boardTab==='all');$('tabLocal').classList.toggle('on',boardTab==='local');
+  const local=()=>{players=DB.load();boardRows(Object.values(players),p=>me&&p.email===me.email)};
+  if(boardTab==='local'){local();$('boardNote').textContent='השיאים של מי ששיחק במכשיר הזה. מדורגים לפי השלב הכי רחוק, ואז לפי ניקוד.';return}
+  if(!cloudOn()){local();$('boardNote').textContent='הטבלה המשותפת עוד לא מחוברת – בינתיים מוצגים השיאים של המכשיר הזה.';return}
+  $('boardBody').innerHTML='<tr><td colspan="4">טוען את כל השחקנים... ⏳</td></tr>';$('boardNote').textContent='';
+  try{const list=await cloudTop();if(boardTab!=='all')return;boardRows(list,p=>me&&p.id===me.uid);
+    $('boardNote').textContent='כל השחקנים מכל המכשירים 🌍 מוצגים רק שם, דמות, שלב וניקוד.'}
+  catch(e){local();$('boardNote').textContent='אין חיבור לטבלה המשותפת כרגע – מוצגים השיאים של המכשיר הזה.'}
+}
+function openBoard(){boardTab='all';cloudPush();renderBoard();show('sBoard')}
+$('tabAll').onclick=()=>{boardTab='all';renderBoard()};$('tabLocal').onclick=()=>{boardTab='local';renderBoard()};
+G.cloud=CLOUD;G.cloudPush=cloudPush;
 
 // ---------- shop ----------
 let shopReturn='sMenu',shopCat='hat';
