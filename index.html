@@ -77,7 +77,8 @@
   .shake{animation:sh .35s}
   @keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
   table.board{width:100%;border-collapse:collapse;font-size:17px;margin:8px 0}
-  table.board th{background:#e2590b;color:#fff;padding:7px}
+  .boardWrap{max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  table.board th{background:#e2590b;color:#fff;padding:7px;position:sticky;top:0}
   table.board td{padding:7px;border-bottom:1px solid #f0d080}
   table.board tr.me td{background:#fff1c4;font-weight:bold}
 </style>
@@ -161,7 +162,8 @@
 <div class="screen" id="sBoard"><div class="card">
   <h2>🏆 טבלת המובילים</h2>
   <div class="tabs" style="justify-content:center;margin:4px 0"><button class="tab on" id="tabAll">🌍 כל השחקנים</button> <button class="tab" id="tabLocal">💻 במכשיר הזה</button></div>
-  <table class="board"><thead><tr><th>#</th><th>שם</th><th>שלב</th><th>ניקוד</th></tr></thead><tbody id="boardBody"></tbody></table>
+  <div id="boardCount" style="font-weight:bold;color:#e2590b"></div>
+  <div class="boardWrap"><table class="board"><thead><tr><th>#</th><th>שם</th><th>שלב</th><th>ניקוד</th></tr></thead><tbody id="boardBody"></tbody></table></div>
   <p class="note" id="boardNote"></p>
   <button class="go" id="btnBoardBack">חזרה ➜</button> <button class="go gray homeBtn">🏠 תפריט ראשי</button>
 </div></div>
@@ -657,7 +659,7 @@ $('loginForm').addEventListener('submit',e=>{
   $('loginErr').textContent='';
   players=DB.load();
   me=players[email]||{email,wallet:0,owned:[],eq:{},bestLevel:0,bestScore:0,checkpoint:0};
-  me.name=name;me.hero=pickedHero;setHero(pickedHero);savePlayer();
+  me.name=name;me.hero=pickedHero;setHero(pickedHero);savePlayer();cloudPush();
   try{localStorage.setItem('danny_last',email)}catch(e){}
   beep(600,.05);goMenu();
 });
@@ -689,13 +691,14 @@ const cloudBase=()=>'https://firestore.googleapis.com/v1/projects/'+CLOUD.projec
 function cloudId(){if(!me.uid){me.uid=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).replace(/-/g,'');savePlayer()}return me.uid}
 const cleanName=n=>String(n||'').replace(/[<>"&]/g,'').trim().slice(0,16)||'שחקן';
 let cloudTimer=null;
-function cloudPush(){if(!cloudOn()||!me||!(me.bestLevel>0||me.bestScore>0))return;clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>{
+function cloudPush(){if(!cloudOn()||!me)return; // every registered player gets a row, even before scoring
+clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>{
   const lv=Math.min(TOTAL,me.bestLevel|0),sc=Math.min(100000,me.bestScore|0);if(me.cloudLv===lv&&me.cloudSc===sc&&me.cloudName===cleanName(me.name))return;
   const body={fields:{name:{stringValue:cleanName(me.name)},hero:{stringValue:me.hero==='f'?'f':'m'},bestLevel:{integerValue:String(lv)},bestScore:{integerValue:String(sc)}}};
   fetch(cloudBase()+'/leaderboard/'+cloudId()+'?key='+CLOUD.apiKey,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
     .then(r=>{if(r.ok){me.cloudLv=lv;me.cloudSc=sc;me.cloudName=cleanName(me.name);savePlayer()}}).catch(()=>{})},800)}
 async function cloudTop(){
-  const q={structuredQuery:{from:[{collectionId:'leaderboard'}],orderBy:[{field:{fieldPath:'bestLevel'},direction:'DESCENDING'}],limit:200}};
+  const q={structuredQuery:{from:[{collectionId:'leaderboard'}],orderBy:[{field:{fieldPath:'bestLevel'},direction:'DESCENDING'}],limit:1000}};
   const r=await fetch(cloudBase()+':runQuery?key='+CLOUD.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(q)});
   if(!r.ok)throw new Error('cloud '+r.status);
   return (await r.json()).filter(x=>x.document).map(x=>{const f=x.document.fields||{},id=x.document.name.split('/').pop();
@@ -703,10 +706,12 @@ async function cloudTop(){
 let boardTab='all';
 function boardRows(list,isMe){
   const medals=['🥇','🥈','🥉'],esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  list=list.filter(p=>p.bestLevel>0||p.bestScore>0).map(p=>Object.assign({},p,{bestLevel:Math.min(TOTAL,p.bestLevel|0)}))
-    .sort((a,b)=>(b.bestLevel-a.bestLevel)||(b.bestScore-a.bestScore)).slice(0,20);
+  list=list.map(p=>Object.assign({},p,{bestLevel:Math.min(TOTAL,p.bestLevel|0)}))
+    .sort((a,b)=>(b.bestLevel-a.bestLevel)||(b.bestScore-a.bestScore));
   $('boardBody').innerHTML=list.length?list.map((p,i)=>`<tr class="${isMe(p)?'me':''}"><td>${medals[i]||i+1}</td><td>${(HEROES[p.hero]||HEROES.m).emoji} ${esc(p.name)}</td><td>${p.bestLevel>=TOTAL?'👑 '+TOTAL:p.bestLevel}</td><td>${p.bestScore}</td></tr>`).join('')
-    :'<tr><td colspan="4">עוד אין שיאים. תהיו הראשונים! 🚀</td></tr>';
+    :'<tr><td colspan="4">עוד אין שחקנים. תהיו הראשונים! 🚀</td></tr>';
+  $('boardCount').textContent=list.length?list.length+' שחקנים רשומים':'';
+  const mine=$('boardBody').querySelector('tr.me');if(mine)setTimeout(()=>{const w=mine.closest('.boardWrap');w.scrollTop+=mine.getBoundingClientRect().top-w.getBoundingClientRect().top-w.clientHeight/2},50);
 }
 async function renderBoard(){
   $('tabAll').classList.toggle('on',boardTab==='all');$('tabLocal').classList.toggle('on',boardTab==='local');
