@@ -28,6 +28,11 @@
   #btnPause{left:10px;display:none}#btnMute{left:66px}
   body.portrait #hud{top:64px}
   #shoutBtn.empty{filter:grayscale(1) brightness(.8)}
+  #shoutBtn.near,#shoutBtn.hint{animation:sPulse .6s ease-in-out infinite alternate}
+  @keyframes sPulse{from{transform:scale(1)}to{transform:scale(1.13);box-shadow:0 0 0 8px rgba(255,210,31,.7),0 6px 0 #b34d00}}
+  #joy.float{transition:none}#joy.home{transition:left .15s,top .15s}
+  details.how summary{cursor:pointer;font-weight:bold;color:#e2590b;margin:6px 0}
+  .quick{font-size:19px;font-weight:bold;margin:6px 0 2px}
   #shoutBtn:active{transform:translateY(4px);box-shadow:0 2px 0 #b34d00}
   .screen{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(30,10,70,.85);z-index:5;padding:12px}
   .screen.show{display:flex}
@@ -120,6 +125,8 @@
 <div class="screen" id="sMenu"><div class="card">
   <h1>היי <span id="mName"></span>! 👋</h1>
   <p id="mIntro"></p>
+  <div class="quick">👆 גוררים כדי לזוז • 💰 אוספים מטבעות • 📣 צועקים על מורידי ידיים</div>
+  <details class="how"><summary>📖 עוד על המשחק</summary>
   <ul>
     <li>💰 אספו מטבעות כדי לעבור שלב. 10 שלבים מהקל לקשה: היעד בכל שלב מוכפל (10 ₪, 20, 40…), ובשלב 10 <b>ראש הממשלה</b> 👑</li>
     <li>📣 <b>הפה של <span class="hn"></span>:</b> עד 3 צעקות! צעקה הופכת מורידי־ידיים למעריצים</li>
@@ -128,8 +135,9 @@
     <li>🛍️ בחנות: 100 פריטים (בגדים, שובלים, חיות מחמד, כלי רכיבה) ו־8 שדרוגים כמו מגנט, מגן וצעקה נוספת</li>
     <li>🔥 סיימתם? <b>"יאללה נכפיל?"</b> – סבב קשה יותר על תקציב כפול, וסרטון אישי משלכם</li>
     <li>🚩 נקודת שמירה בתחילת כל עולם</li>
-    <li>⌨️ חצים / WASD + רווח &nbsp; 🖱️ לחיצה וגרירה &nbsp; 👆 גרירה + כפתור הצעקה</li>
-  </ul>
+    <li>👆 בטלפון: שמים אצבע איפה שרוצים על המסך וגוררים – הגלגלת מופיעה מתחת לאצבע. נגיעה קצרה = הליכה לנקודה</li>
+    <li>⌨️ במחשב: חצים / WASD + רווח לצעקה, או לחיצה וגרירה בעכבר</li>
+  </ul></details>
   <p style="font-weight:bold">👛 בארנק: <span id="mWallet"></span> ₪ &nbsp; ⚡ מהירות: <span id="mSpeed"></span> <span id="mRound"></span></p>
   <button class="go" id="btnPlay">שחק מההתחלה 🚀</button>
   <button class="go blue" id="btnContinue" style="display:none"></button><br>
@@ -370,6 +378,7 @@ function startLevel(i){
     for(let k=0;k<L.downers;k++)addDowner(false);
   }
   G.invuln=1.5;G.starTimer=L.boss?2.5:rnd(4,6);G.heartTimer=L.final?rnd(7,12):rnd(18,26);G.spawnTimer=0;
+  G.tut=(i===0&&ROUND===1&&me&&!(me.bestLevel>0)&&!me.tutDone)?{step:0,moved:0,coin:false,shout:false,t:0}:null;
   G.state='play';hud();
 }
 function newGame(from=0){ROUND=Math.max(1,me&&me.round||1);G.lives=startLives();G.shouts=maxShouts();G.score=0;G.worldStartScore=0;startLevel(from)}
@@ -389,26 +398,73 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{keys[e.code]=false});
 let ptr=null;
 function toLogical(e){const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)/scale,y:(e.clientY-r.top)/scale}}
-cv.addEventListener('pointerdown',e=>{ptr=toLogical(e);cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',e=>{if(ptr)ptr=toLogical(e)});
-['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>{ptr=null}));
+// touch: floating joystick appears under the thumb wherever it lands (drag = move, quick tap = walk to that spot); mouse keeps click-and-follow
+let floatT=null;G.tapTo=null;
+cv.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'){ptr=toLogical(e);G.tapTo=null;cv.setPointerCapture(e.pointerId);return}
+  if(G.state!=='play'||joyId!==null)return;e.preventDefault();
+  joyId=e.pointerId;try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  const R=joy.offsetWidth/2;joy.classList.remove('home');joy.classList.add('float','on');
+  joy.style.right='auto';joy.style.bottom='auto';joy.style.left=(e.clientX-R)+'px';joy.style.top=(e.clientY-R)+'px';
+  floatT={x:e.clientX,y:e.clientY,t:performance.now(),moved:false};joySet(e);if(navigator.vibrate)navigator.vibrate(8)});
+cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){if(ptr)ptr=toLogical(e);return}
+  if(e.pointerId===joyId){if(floatT&&Math.hypot(e.clientX-floatT.x,e.clientY-floatT.y)>12)floatT.moved=true;joySet(e)}});
+['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,e=>{
+  if(e.pointerType==='mouse'){ptr=null;return}
+  if(e.pointerId!==joyId)return;
+  if(n==='pointerup'&&floatT&&!floatT.moved&&performance.now()-floatT.t<350)G.tapTo=toLogical(e);
+  floatT=null;joyHome();joyReset()}));
+function joyHome(){joy.classList.remove('float');joy.classList.add('home');joy.style.left='';joy.style.top='';joy.style.right='';joy.style.bottom=''}
 const sb=$('shoutBtn');
 // accessible virtual joystick: drag in any direction; speed follows how far you push (gentle push = slow, precise)
 const joy=$('joy'),knob=$('joyKnob');let joyV=null,joyId=null;G.joy=()=>joyV;
 function joySet(e){const r=joy.getBoundingClientRect(),R=r.width/2-24;let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
   const d=Math.hypot(dx,dy);if(d>R){dx*=R/d;dy*=R/d}knob.style.transform='translate('+dx+'px,'+dy+'px)';joyV=Math.hypot(dx,dy)<R*.15?{x:0,y:0}:{x:dx/R,y:dy/R}}
-function joyReset(){joyId=null;joyV=null;knob.style.transform='';joy.classList.remove('on')}
+function joyReset(){if(joy.classList.contains('float'))joyHome();joyId=null;joyV=null;knob.style.transform='';joy.classList.remove('on')}
 joy.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();joyId=e.pointerId;try{joy.setPointerCapture(e.pointerId)}catch(_){};joy.classList.add('on');joySet(e);if(navigator.vibrate)navigator.vibrate(10)});
 joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joySet(e)});
 ['pointerup','pointercancel','lostpointercapture'].forEach(n=>joy.addEventListener(n,e=>{if(e.pointerId===joyId)joyReset()}));
 sb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();shout()});
+
+// ---------- learn-by-doing tutorial (first game only): one short instruction at a time, advances when the player does it ----------
+const finePtr=matchMedia('(pointer:fine)').matches;
+const TUT=[
+  ()=>finePtr?'⌨️ זוזו עם החיצים (או לחצו וגררו בעכבר)':'👆 שימו אצבע על המסך וגררו לכל כיוון',
+  ()=>'💰 עכשיו אספו מטבע',
+  ()=>finePtr?'📣 מוריד ידיים מתקרב! לחצו רווח לצעקה':'📣 מוריד ידיים מתקרב! לחצו על כפתור הצעקה',
+  ()=>'🚀 אלופים! אספו מספיק מטבעות כדי לעבור שלב'];
+function tutTick(dt){const T=G.tut;
+  const near=G.downers.some(d=>!d.fan&&dist(d,G.player)<shoutR()+40);sb.classList.toggle('near',near&&G.shouts>0&&G.state==='play');
+  if(!T)return;T.t+=dt;
+  if(T.step<2)G.invuln=Math.max(G.invuln,.3); // nobody gets hurt while still learning to move
+  if(T.step===0&&T.moved>140){T.step=1;T.t=0;sfx.coin()}
+  else if(T.step===1&&T.coin){T.step=2;T.t=0}
+  else if(T.step===2&&T.shout){T.step=3;T.t=0}
+  else if(T.step===3&&T.t>3){G.tut=null;if(me){me.tutDone=true;savePlayer()}}
+  sb.classList.toggle('hint',!!G.tut&&G.tut.step===2);
+  if(T.step===2){const d=G.downers.find(x=>!x.fan);if(d&&dist(d,G.player)>shoutR()*.8){const a=Math.atan2(G.player.y-d.y,G.player.x-d.x);d.x+=Math.cos(a)*60*dt;d.y+=Math.sin(a)*60*dt}}
+}
+function drawTut(){const T=G.tut;if(!T||G.state!=='play')return;
+  const txt=TUT[T.step](),y=W<600?175:150;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.font='bold '+(W<600?21:28)+'px Arial';const w=ctx.measureText(txt).width+36;
+  ctx.fillStyle='rgba(20,10,60,.82)';ctx.beginPath();ctx.roundRect(W/2-w/2,y-26,w,52,26);ctx.fill();
+  ctx.strokeStyle='#ffd21f';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#fff';ctx.fillText(txt,W/2,y+1);
+  if(T.step===0&&!finePtr){const k=(G.t*1.2)%1,hx=W/2-70+140*Math.sin(k*Math.PI*2)*.5+70*.0,hy=H-170;
+    ctx.globalAlpha=.9;ctx.font='54px Arial';ctx.fillText('👆',W/2+Math.sin(G.t*3)*70,hy);
+    ctx.globalAlpha=.35;ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.setLineDash([8,8]);ctx.beginPath();ctx.moveTo(W/2-80,hy+30);ctx.lineTo(W/2+80,hy+30);ctx.stroke()}
+  if(T.step===1&&G.coins[0]){const c=G.coins.reduce((a,b)=>dist(b,G.player)<dist(a,G.player)?b:a);
+    ctx.globalAlpha=.6+.4*Math.sin(G.t*6);ctx.strokeStyle='#ffd21f';ctx.lineWidth=4;ctx.setLineDash([]);ctx.beginPath();ctx.arc(c.x,c.y,26+4*Math.sin(G.t*6),0,7);ctx.stroke()}
+  ctx.restore()}
+function drawTapTo(){if(!G.tapTo||G.state!=='play')return;ctx.save();ctx.globalAlpha=.7;ctx.strokeStyle='#fff';ctx.lineWidth=3;
+  ctx.beginPath();ctx.ellipse(G.tapTo.x,G.tapTo.y,16,8,0,0,7);ctx.stroke();ctx.restore()}
+G.tutOn=()=>G.tut;
 
 function shout(){
   if(G.state!=='play')return;
   const p=G.player;
   if(G.shouts<=0){sfx.empty();p.talk='אין לי קול... צריך כוכב!';p.talkT=1;return}
   if(p.shoutT>0)return;
-  G.shouts--;p.shoutT=0.4;sfx.shout();
+  G.shouts--;p.shoutT=0.4;sfx.shout();if(G.tut)G.tut.shout=true;
   p.talk=pick(SHOUT_TALK());p.talkT=1.4;
   G.fx.push({type:'wave',x:p.x,y:p.y-30,r:20,life:.45*(1+.2*U('wide'))});
   let n=0;
@@ -479,6 +535,10 @@ function update(dt){
   if(keys.ArrowDown||keys.KeyS)my+=1;
   if(joyV&&!mx&&!my){mx=joyV.x;my=joyV.y}
   if(ptr&&!mx&&!my){const dx=ptr.x-p.x,dy=ptr.y-p.y,d=Math.hypot(dx,dy);if(d>8){mx=dx/d;my=dy/d}}
+  if(mx||my||joyV)G.tapTo=null;
+  if(G.tapTo&&!mx&&!my){const dx=G.tapTo.x-p.x,dy=G.tapTo.y-p.y,d=Math.hypot(dx,dy);if(d>10){mx=dx/d;my=dy/d}else G.tapTo=null}
+  if(G.tut&&(mx||my))G.tut.moved+=G.speed*dt*Math.min(1,Math.hypot(mx,my));
+  tutTick(dt);
   const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m}
   p.x=Math.max(25,Math.min(W-25,p.x+mx*G.speed*dt));
   p.y=Math.max(140,Math.min(H-15,p.y+my*G.speed*dt));
@@ -500,7 +560,7 @@ function update(dt){
     const c=G.coins[i];c.ph+=dt*4;
     {const mg=U('magnet');if(mg){const R=[0,90,140,200][mg],dd=dist(c,feet);if(dd<R&&dd>1){c.x+=(feet.x-c.x)/dd*340*dt;c.y+=(feet.y-c.y)/dd*340*dt}}}
     if(dist(c,feet)<36){
-      G.coins.splice(i,1);G.coinsGot++;G.score+=10;sfx.coin();popText(c.x,c.y-20,'+'+c.v+' ₪','#ffb300');
+      G.coins.splice(i,1);G.coinsGot++;if(G.tut)G.tut.coin=true;G.score+=10;sfx.coin();popText(c.x,c.y-20,'+'+c.v+' ₪','#ffb300');
       if(L.bonus){if(earn(c.v))return}else{addMoney(c.v);if(G.coinsGot>=L.goal){levelDone();return}}
       addCoin();
     }
@@ -659,7 +719,7 @@ $('loginForm').addEventListener('submit',e=>{
   $('loginErr').textContent='';
   players=DB.load();
   me=players[email]||{email,wallet:0,owned:[],eq:{},bestLevel:0,bestScore:0,checkpoint:0};
-  me.name=name;me.hero=pickedHero;setHero(pickedHero);savePlayer();cloudPush();
+  me.name=name;me.hero=pickedHero;setHero(pickedHero);savePlayer();
   try{localStorage.setItem('danny_last',email)}catch(e){}
   beep(600,.05);goMenu();
 });
@@ -691,7 +751,7 @@ const cloudBase=()=>'https://firestore.googleapis.com/v1/projects/'+CLOUD.projec
 function cloudId(){if(!me.uid){me.uid=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).replace(/-/g,'');savePlayer()}return me.uid}
 const cleanName=n=>String(n||'').replace(/[<>"&]/g,'').trim().slice(0,16)||'שחקן';
 let cloudTimer=null;
-function cloudPush(){if(!cloudOn()||!me)return; // every registered player gets a row, even before scoring
+function cloudPush(){if(!cloudOn()||!me||!(me.bestLevel>0||me.bestScore>0))return; // only registered players who actually played
 clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>{
   const lv=Math.min(TOTAL,me.bestLevel|0),sc=Math.min(100000,me.bestScore|0);if(me.cloudLv===lv&&me.cloudSc===sc&&me.cloudName===cleanName(me.name))return;
   const body={fields:{name:{stringValue:cleanName(me.name)},hero:{stringValue:me.hero==='f'?'f':'m'},bestLevel:{integerValue:String(lv)},bestScore:{integerValue:String(sc)}}};
@@ -706,11 +766,11 @@ async function cloudTop(){
 let boardTab='all';
 function boardRows(list,isMe){
   const medals=['🥇','🥈','🥉'],esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  list=list.map(p=>Object.assign({},p,{bestLevel:Math.min(TOTAL,p.bestLevel|0)}))
+  list=list.filter(p=>p.bestLevel>0||p.bestScore>0).map(p=>Object.assign({},p,{bestLevel:Math.min(TOTAL,p.bestLevel|0)}))
     .sort((a,b)=>(b.bestLevel-a.bestLevel)||(b.bestScore-a.bestScore));
   $('boardBody').innerHTML=list.length?list.map((p,i)=>`<tr class="${isMe(p)?'me':''}"><td>${medals[i]||i+1}</td><td>${(HEROES[p.hero]||HEROES.m).emoji} ${esc(p.name)}</td><td>${p.bestLevel>=TOTAL?'👑 '+TOTAL:p.bestLevel}</td><td>${p.bestScore}</td></tr>`).join('')
     :'<tr><td colspan="4">עוד אין שחקנים. תהיו הראשונים! 🚀</td></tr>';
-  $('boardCount').textContent=list.length?list.length+' שחקנים רשומים':'';
+  $('boardCount').textContent=list.length?list.length+' שחקנים בטבלה':'';
   const mine=$('boardBody').querySelector('tr.me');if(mine)setTimeout(()=>{const w=mine.closest('.boardWrap');w.scrollTop+=mine.getBoundingClientRect().top-w.getBoundingClientRect().top-w.clientHeight/2},50);
 }
 async function renderBoard(){
@@ -720,7 +780,7 @@ async function renderBoard(){
   if(!cloudOn()){local();$('boardNote').textContent='הטבלה המשותפת עוד לא מחוברת – בינתיים מוצגים השיאים של המכשיר הזה.';return}
   $('boardBody').innerHTML='<tr><td colspan="4">טוען את כל השחקנים... ⏳</td></tr>';$('boardNote').textContent='';
   try{const list=await cloudTop();if(boardTab!=='all')return;boardRows(list,p=>me&&p.id===me.uid);
-    $('boardNote').textContent='כל השחקנים מכל המכשירים 🌍 מוצגים רק שם, דמות, שלב וניקוד.'}
+    $('boardNote').textContent='כל מי שנרשם ושיחק, מכל המכשירים 🌍 מוצגים רק שם, דמות, שלב וניקוד.'}
   catch(e){local();$('boardNote').textContent='אין חיבור לטבלה המשותפת כרגע – מוצגים השיאים של המכשיר הזה.'}
 }
 function openBoard(){boardTab='all';cloudPush();renderBoard();show('sBoard')}
@@ -1379,6 +1439,7 @@ function draw(){
     if(f.type==='wave'){ctx.strokeStyle=f.col||'#ffc800';ctx.globalAlpha=Math.max(0,Math.min(1,f.life*2));ctx.lineWidth=6;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,7);ctx.stroke();ctx.globalAlpha=1}
     else{ctx.globalAlpha=Math.max(0,Math.min(1,f.life*1.5));ctx.font='bold 22px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.strokeText(f.txt,f.x,f.y);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x,f.y);ctx.globalAlpha=1}
   });
+  drawTapTo();drawTut();
   if(G.state==='banner'){ctx.fillStyle='rgba(40,10,90,.55)';ctx.fillRect(0,190,W,120);ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.font='bold '+(W<600?24:40)+'px Arial';ctx.lineWidth=6;ctx.strokeStyle='#5a2600';const t1='שלב '+(G.level+1)+' הושלם! '+G.bannerTxt;ctx.strokeText(t1,W/2,235);ctx.fillStyle='#ffd21f';ctx.fillText(t1,W/2,235);
     ctx.font='bold '+(W<600?15:22)+'px Arial';ctx.fillStyle='#fff';const nx=levelCfg(G.level+1);ctx.fillText(nx.final?'⚠️ שלב 10: ראש הממשלה מחכה!':'הבא: שלב '+(G.level+2)+' – יעד '+nx.goal.toLocaleString('en-US')+' ₪'+(G.level+1===2?' • מעכשיו יש לבבות ❤️':''),W/2,280)}
