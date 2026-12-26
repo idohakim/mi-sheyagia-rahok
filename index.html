@@ -125,14 +125,14 @@
 <div class="screen" id="sMenu"><div class="card">
   <h1>היי <span id="mName"></span>! 👋</h1>
   <p id="mIntro"></p>
-  <div class="quick">👆 גוררים כדי לזוז • 💰 אוספים מטבעות • 📣 צועקים על מורידי ידיים</div>
+  <div class="quick">👆 גוררים כדי לזוז • 💰 אוספים מטבעות • 📣 צועקים על המבאסים</div>
   <details class="how"><summary>📖 עוד על המשחק</summary>
   <ul>
     <li>💰 אספו מטבעות כדי לעבור שלב. 10 שלבים מהקל לקשה: היעד בכל שלב מוכפל (10 ₪, 20, 40…), ובשלב 10 <b>ראש הממשלה</b> 👑</li>
-    <li>📣 <b>הפה של <span class="hn"></span>:</b> עד 3 צעקות! צעקה הופכת מורידי־ידיים למעריצים</li>
+    <li>📣 <b>הפה של <span class="hn"></span>:</b> עד 3 צעקות! צעקה הופכת את המבאסים למעריצים</li>
     <li>⭐ <b>המעשים של <span class="hn"></span>:</b> כוכב "מעשה טוב" = עוד צעקה</li>
     <li>❤️ 3 חיים. משלב 3 מופיעים לבבות לאיסוף (גם אצל הבוס!)</li>
-    <li>🛍️ בחנות: 100 פריטים (בגדים, שובלים, חיות מחמד, כלי רכיבה) ו־8 שדרוגים כמו מגנט, מגן וצעקה נוספת</li>
+    <li>🛍️ בחנות: 140 פריטים ב־11 קטגוריות (בגדים, הילות, שובלים, חיות מחמד, כלי רכיבה) ו־8 שדרוגים כמו מגנט, מגן וצעקה נוספת</li>
     <li>🔥 סיימתם? <b>"יאללה נכפיל?"</b> – סבב קשה יותר על תקציב כפול, וסרטון אישי משלכם</li>
     <li>🚩 נקודת שמירה בתחילת כל עולם</li>
     <li>👆 בטלפון: שמים אצבע איפה שרוצים על המסך וגוררים – הגלגלת מופיעה מתחת לאצבע. נגיעה קצרה = הליכה לנקודה</li>
@@ -143,8 +143,37 @@
   <button class="go blue" id="btnContinue" style="display:none"></button><br>
   <button class="go pink" id="btnShopMenu">🛍️ חנות</button>
   <button class="go blue" id="btnBoard">🏆 טבלת מובילים</button><br>
+  <button class="go" id="btnCoop" style="background:linear-gradient(#34d399,#059669);box-shadow:0 5px 0 #065f46">🤝 משחק עם חבר (אונליין)</button><br>
   <button class="go gray" id="btnHero"></button>
   <button class="go gray" id="btnSwitch">החלף שחקן</button>
+</div></div>
+
+<!-- online co-op -->
+<div class="screen" id="sCoop"><div class="card">
+  <h2>🤝 משחק עם חבר</h2>
+  <p>משחקים ביחד, כל אחד מהטלפון שלו. <b>לכל אחד הכיס שלו</b> – מה שאתם אוספים נכנס רק לארנק שלכם.<br>ביחד זה <b>קשה פי 4</b>: היעד בכל שלב פי 4, ופי 2 מבאסים.</p>
+  <div id="coopHome">
+    <button class="go" id="btnCoopCreate">🏠 פתחו חדר והזמינו חבר</button>
+    <p style="margin:10px 0 4px">קיבלתם קוד מחבר? הכניסו אותו כאן:</p>
+    <input class="field ltr" id="inCode" maxlength="5" placeholder="קוד חדר" autocomplete="off" style="text-align:center;font-size:26px;letter-spacing:6px;text-transform:uppercase">
+    <button class="go blue" id="btnCoopJoin">🚪 כניסה לחדר</button>
+  </div>
+  <div id="coopRoom" style="display:none">
+    <div>קוד החדר:</div>
+    <div id="coopCode" dir="ltr" style="font-size:46px;letter-spacing:8px;font-weight:bold;color:#e2590b"></div>
+    <button class="go pink" id="btnCoopShare">📤 שלחו קישור לחבר</button>
+    <button class="go" id="btnCoopWa" style="background:linear-gradient(#4ade80,#16a34a);box-shadow:0 5px 0 #166534">💬 וואטסאפ</button>
+    <div id="coopLink" dir="ltr" style="font-size:13px;word-break:break-all;opacity:.75;margin:4px 0"></div>
+  </div>
+  <p id="coopStatus" style="font-weight:bold;font-size:19px"></p>
+  <button class="go" id="btnCoopStart" style="display:none">🚀 מתחילים לשחק!</button><br>
+  <button class="go gray" id="btnCoopBack">🏠 תפריט ראשי</button>
+</div></div>
+<div class="screen" id="sCoopEnd"><div class="card">
+  <div class="big" id="ceBig">🤝</div><h2 id="ceTitle"></h2>
+  <p id="ceText" style="font-size:19px"></p>
+  <button class="go" id="btnCoopAgain">🔁 עוד משחק ביחד</button><br>
+  <button class="go gray" id="btnCoopMenu">🏠 תפריט ראשי</button>
 </div></div>
 
 <!-- shop -->
@@ -185,7 +214,7 @@
 
 <div class="screen" id="sOver"><div class="card">
   <div class="big">😅</div><h2>אופס! נגמרו החיים</h2>
-  <p>המורידי־ידיים ניצחו הפעם... אבל <span id="overGive"></span></p>
+  <p>המבאסים ניצחו הפעם... אבל <span id="overGive"></span></p>
   <p id="overScore"></p>
   <button class="go" id="btnRetry"></button><br>
   <button class="go pink" id="btnShopOver">🛍️ חנות (קנו מהירות!)</button>
@@ -218,7 +247,8 @@
 <script>
 (()=>{
 let W=800,H=500; // landscape 800x500; on a phone held upright the game becomes 9:16 (450x800)
-function pickDims(){const p=innerHeight>innerWidth&&innerWidth<900,w=p?450:800,h=p?800:500;if(w===W)return false;W=w;H=h;return true}
+let FORCE=null; // co-op: both screens use the host's field size so positions match
+function pickDims(){const p=innerHeight>innerWidth&&innerWidth<900;let w=p?450:800,h=p?800:500;if(FORCE){w=FORCE[0];h=FORCE[1]}if(w===W&&h===H)return false;W=w;H=h;return true}
 const cv=document.getElementById('c'),mainCtx=cv.getContext('2d');
 let ctx=mainCtx,scale=1;
 function resize(){
@@ -273,6 +303,9 @@ const WORLDS=[
 ];
 let hero='m';const HEROES={m:{name:'יונתן',emoji:'👦'},f:{name:'הדס',emoji:'👧'}};
 const g=(m,f)=>hero==='f'?f:m,HN=()=>HEROES[hero].name;
+// online co-op (host-authoritative over a WebRTC data channel via PeerJS; only name, hero and outfit are shared, never the email)
+const NET={mode:null,peer:null,conn:null,code:null,other:null,coop:false,pending:null,lastSt:0,lastIn:0,closing:false};
+const COOP_K=4,COOP_DOWN=2,COOP_WIN=50000;
 const TOTAL=10,COIN_N=[5,6,7,8,9,10,12,14,16,40],BASE_SPEED=200,MAX_SPEED=480,MAX_SHOUTS=3,MAX_LIVES=5,SHOUT_R=150;
 // 10 levels, easy -> hard. Goal = money earned in the level, doubling: 10, 20, 40 ... 5,120 ₪. Level 10 = boss: the Prime Minister + politicians.
 // ---------- rounds ("יאללה נכפיל"): every win = next round is harder and the budget doubles ----------
@@ -300,6 +333,7 @@ function levelCfg(i){
   return {name:fin?'הבוס: ראש הממשלה':w.name,world:w,bonus:true,final:fin,goal,coinV:Math.ceil(goal/COIN_N[i]),
     downers:(fin?10:2+i)+Math.min(8,2*hardK()),speed:Math.round((fin?215:70+i*13)*Math.min(1.9,1+.15*hardK())),hearts:i>=2,boss:false,round:ROUND};
 }
+{const base=levelCfg;levelCfg=function(i){const c=base(i);if(NET.coop){c.goal*=COOP_K;c.downers=Math.min(24,c.downers*COOP_DOWN);c.coop=true}return c}} // together: goal x4 (same coin value, so 4x the coins) and 2x critics
 function cpOf(l){return l>=8?l:l-(l%2)} // checkpoint = first level of each world
 const DOWN_TALK=()=>[g('לא תצליח!','לא תצליחי!'),g('תהיה ריאלי...','תהיי ריאלית...'),'חלומות זה לא כסף!',g('מי אתה בכלל?','מי את בכלל?'),'זה לא בשבילך!',g('עזוב, אין סיכוי','עזבי, אין סיכוי'),g('יאללה, תוותר','יאללה, תוותרי'),'איזה בגדים מצחיקים'];
 const FAN_TALK=()=>[g('וואו, אתה תותח!','וואו, את תותחית!'),'סליחה, טעיתי!','אני המעריץ שלך!',g('איזה אלוף!','איזו אלופה!'),g('קח אותי איתך!','קחי אותי איתך!'),'איזה סטייל!'];
@@ -308,24 +342,25 @@ const POL_TALK=()=>['תצביעו לי!','זה לא בתקציב!','נעביר �
 const PM_TALK=()=>['אין תקציב!','נקים ועדה!','אחרי הבחירות!','מס חדש!','תחכו בתור!','אולי בשנה הבאה'];
 const BOSS_TALK=()=>['אין סיכוי!',g('חחח, תוותר!','חחח, תוותרי!'),'זה לא יקרה!','מי צריך חלומות?',g('תהיה רציני!','תהיי רצינית!')];
 
-// ---------- shop catalog: 10 categories x 10 = 100 items + 8 upgrades ----------
-const TIERS=[4,6,8,10,13,16,20,25,30,40],RIDE_TIERS=[15,20,25,30,40,50,60,70,85,100];
+// ---------- shop catalog: 11 categories, 140 items + 8 upgrades (items with an emoji in slot 4 are drawn as that emoji) ----------
+const TIERS=[4,6,8,10,13,16,20,25,30,40,45,50,55,60,70],RIDE_TIERS=[15,20,25,30,40,50,60,70,85,100];
 const CATS=[
- {id:'hat',name:'🧢 כובעים',items:[['כובע מצחייה כחול','cap','#3a86ff'],['כובע גרב','beanie','#e63946'],['כובע יום הולדת','party','#ff4fa3'],['כובע בוקרים','cowboy','#8b5a2b'],['כובע שף','chef','#ffffff'],['כובע פיראט','pirate','#222222'],['כובע פרופלור','propeller','#ffbe0b'],['מגבעת קוסם','top','#7b2cbf'],['קסדת ויקינג','viking','#adb5bd'],['כתר זהב','crown','#ffd21f']]},
+ {id:'hat',name:'🧢 כובעים',items:[['כובע מצחייה כחול','cap','#3a86ff'],['כובע גרב','beanie','#e63946'],['כובע יום הולדת','party','#ff4fa3'],['כובע בוקרים','cowboy','#8b5a2b'],['כובע שף','chef','#ffffff'],['כובע פיראט','pirate','#222222'],['כובע פרופלור','propeller','#ffbe0b'],['מגבעת קוסם','top','#7b2cbf'],['קסדת ויקינג','viking','#adb5bd'],['כתר זהב','crown','#ffd21f'],['כובע סיום','emo','#222222','🎓'],['כובע קש','emo','#e9c46a','👒'],['קסדת חילוץ','emo','#e63946','⛑️'],['פרח על הראש','emo','#ff70a6','🌸'],['סרט ענק','emo','#ff006e','🎀']]},
  {id:'glasses',name:'🕶️ משקפיים',items:[['משקפי חנון','round','#333333'],['משקפי שמש','sun','#111111'],['משקפי לבבות','heart','#ff2e63'],['משקפי כוכבים','star','#ffd21f'],['משקפי תלת־מימד','3d','#ffffff'],['מונוקל אצילי','monocle','#c9a227'],['משקפי סקי','ski','#ff8c00'],['משקפי פיקסלים','pixel','#000000'],['תחפושת סודית','disguise','#333333'],['משקפי לייזר','laser','#ff0040']]},
  {id:'shirt',name:'👕 חולצות',items:[['חולצת כוכב','tee','#4cc9f0','★'],['חולצת לב','tee','#ff70a6','♥'],['חולצת ברק','tee','#ffd60a','⚡'],['חולצת פסים','stripes','#2a9d8f','~'],['חולצת פיצה','tee','#f4a261','🍕'],['חולצת דינוזאור','tee','#80ed99','🦖'],['חולצת אש','tee','#e63946','🔥'],['חולצת קשת','rainbow','#ffffff','🌈'],['חולצת מלך','tee','#7b2cbf','👑'],['חולצת יהלום','tee','#48cae4','💎']]},
  {id:'shoes',name:'👟 נעליים',items:[['סניקרס אדומות','sneaker','#e63946'],['כפכפים','flip','#ffb703'],['מגפי גשם','boots','#ffd60a'],['נעלי ליצן','clown','#ff006e'],['סנפירים','flippers','#38b000'],['נעלי ענן','cloud','#ffffff'],['נעלי קפיץ','spring','#8d99ae'],['נעליים זוהרות','glow','#00f5d4'],['נעלי זהב','gold','#ffd21f'],['נעלי טילים','rocket','#adb5bd']]},
- {id:'back',name:'🎒 על הגב',items:[['תיק גב','backpack','#3a86ff'],['בלון','balloon','#ff006e'],['דגל','flag','#06d6a0'],['שריון צב','shell','#2d6a4f'],['גיטרה','guitar','#bc6c25'],['שק כסף','moneybag','#a47148'],['גלימת גיבור','cape','#d00000'],['גלימת קשת','rainbowcape','#ffffff'],['כנפי מלאך','wings','#ffffff'],["ג'טפק",'jetpack','#adb5bd']]},
- {id:'hand',name:'✋ ביד',items:[['בננה','banana','#ffd60a'],['גלידה','icecream','#ff8fab'],['משולש פיצה','pizza','#f4a261'],['עוף גומי','chicken','#ffd000'],['טלפון','phone','#222222'],['מטרייה','umbrella','#7209b7'],['מיקרופון','mic','#555555'],['שרביט קסמים','wand','#ffd21f'],['מגפון','megaphone','#ff7a1a'],['גביע ניצחון','trophy','#ffd21f']]},
- {id:'neck',name:'🧣 צוואר',items:[['עניבת פרפר','bow','#e63946'],['צעיף חורף','scarf','#3a86ff'],['עניבה של בוס','tie','#2b2d42'],['בנדנה','bandana','#ff006e'],['שרשרת פרחים','lei','#ff70a6'],['אוזניות','headphones','#222222'],['שרשרת פנינים','pearls','#ffffff'],['מדליית ניצחון','medal','#ffd21f'],['שרשרת זהב ₪','goldchain','#ffd21f'],['גלגל הצלה','lifering','#ff4d00']]},
- {id:'trail',name:'✨ שובל',items:[['שובל נצנצים','✨','#ffd21f'],['שובל טיפות','💧','#4cc9f0'],['שובל לבבות','💖','#ff70a6'],['שובל תווים','🎵','#7b2cbf'],['שובל פתיתי שלג','❄️','#ffffff'],['שובל כוכבים','⭐','#ffd21f'],['שובל ברקים','⚡','#ffd60a'],['שובל אש','🔥','#ff7a1a'],['שובל קשת','🌈','#ffffff'],['שובל כסף','💰','#3ccf6e']]},
- {id:'pet',name:'🐶 חיית מחמד',items:[['גור כלבים','dog','#c68642'],['חתלתול','cat','#f4a261'],['ארנבון','bunny','#ffffff'],['ברווזון','duckling','#ffd60a'],['פינגווין','penguin','#222222'],['תוכי','parrot','#38b000'],['רובוט','robot','#adb5bd'],['חזיר קופה','piggy','#ff8fab'],['חד־קרן','unicorn','#ffffff'],['דרקון קטן','dragon','#7b2cbf']]},
+ {id:'back',name:'🎒 על הגב',items:[['תיק גב','backpack','#3a86ff'],['בלון','balloon','#ff006e'],['דגל','flag','#06d6a0'],['שריון צב','shell','#2d6a4f'],['גיטרה','guitar','#bc6c25'],['שק כסף','moneybag','#a47148'],['גלימת גיבור','cape','#d00000'],['גלימת קשת','rainbowcape','#ffffff'],['כנפי מלאך','wings','#ffffff'],["ג'טפק",'jetpack','#adb5bd'],['עפיפון','emo','#3a86ff','🪁'],['מגן אבירים','emo','#adb5bd','🛡️'],['כנפי פרפר','emo','#ff70a6','🦋'],['מתנה ענקית','emo','#e63946','🎁'],['חמנייה','emo','#ffd60a','🌻']]},
+ {id:'hand',name:'✋ ביד',items:[['בננה','banana','#ffd60a'],['גלידה','icecream','#ff8fab'],['משולש פיצה','pizza','#f4a261'],['עוף גומי','chicken','#ffd000'],['טלפון','phone','#222222'],['מטרייה','umbrella','#7209b7'],['מיקרופון','mic','#555555'],['שרביט קסמים','wand','#ffd21f'],['מגפון','megaphone','#ff7a1a'],['גביע ניצחון','trophy','#ffd21f'],['סוכרייה על מקל','emo','#ff70a6','🍭'],['כדורגל','emo','#ffffff','⚽'],['דובי','emo','#c68642','🧸'],['דונאט','emo','#ff8fab','🍩'],['כדורסל','emo','#ff7a1a','🏀']]},
+ {id:'neck',name:'🧣 צוואר',items:[['עניבת פרפר','bow','#e63946'],['צעיף חורף','scarf','#3a86ff'],['עניבה של בוס','tie','#2b2d42'],['בנדנה','bandana','#ff006e'],['שרשרת פרחים','lei','#ff70a6'],['אוזניות','headphones','#222222'],['שרשרת פנינים','pearls','#ffffff'],['מדליית ניצחון','medal','#ffd21f'],['שרשרת זהב ₪','goldchain','#ffd21f'],['גלגל הצלה','lifering','#ff4d00'],['תלתן מזל','emo','#38b000','🍀'],['פעמון','emo','#ffd21f','🔔'],['פרח בדש','emo','#ffd60a','🌼'],['יהלום','emo','#48cae4','💎'],['קמע עין','emo','#3a86ff','🧿']]},
+ {id:'trail',name:'✨ שובל',items:[['שובל נצנצים','✨','#ffd21f'],['שובל טיפות','💧','#4cc9f0'],['שובל לבבות','💖','#ff70a6'],['שובל תווים','🎵','#7b2cbf'],['שובל פתיתי שלג','❄️','#ffffff'],['שובל כוכבים','⭐','#ffd21f'],['שובל ברקים','⚡','#ffd60a'],['שובל אש','🔥','#ff7a1a'],['שובל קשת','🌈','#ffffff'],['שובל כסף','💰','#3ccf6e'],['שובל בועות','🫧','#4cc9f0'],['שובל פרחים','🌸','#ff70a6'],['שובל פרפרים','🦋','#3a86ff'],['שובל סוכריות','🍬','#ff006e'],['שובל קונפטי','🎉','#ffd21f']]},
+ {id:'pet',name:'🐶 חיית מחמד',items:[['גור כלבים','dog','#c68642'],['חתלתול','cat','#f4a261'],['ארנבון','bunny','#ffffff'],['ברווזון','duckling','#ffd60a'],['פינגווין','penguin','#222222'],['תוכי','parrot','#38b000'],['רובוט','robot','#adb5bd'],['חזיר קופה','piggy','#ff8fab'],['חד־קרן','unicorn','#ffffff'],['דרקון קטן','dragon','#7b2cbf'],['צב','emo','#38b000','🐢'],['שועל','emo','#ff7a1a','🦊'],['פנדה','emo','#ffffff','🐼'],['צפרדע','emo','#38b000','🐸'],['דינוזאור','emo','#80ed99','🦖']]},
+ {id:'aura',name:'🌟 הילה',items:[['כוכבים מסביב','orbit','#ffd21f','⭐'],['תווים מסביב','orbit','#7b2cbf','🎵'],['לבבות מסביב','orbit','#ff70a6','💖'],['פרפרים מסביב','orbit','#3a86ff','🦋'],['ברקים מסביב','orbit','#ffd60a','⚡'],['פיצות מסביב','orbit','#f4a261','🍕'],['אש מסביב','orbit','#ff7a1a','🔥'],['יהלומים מסביב','orbit','#48cae4','💎'],['כתרים מסביב','orbit','#ffd21f','👑'],['כדורי ארץ מסביב','orbit','#06d6a0','🌍']]},
  {id:'ride',name:'🛹 כלי רכיבה',items:[['סקייטבורד','skate','#ff006e'],['רולרבליידס','rollers','#3a86ff'],['קורקינט','scooter','#06d6a0'],['סקייטבורד להבות','flameskate','#222222'],['הוברבורד','hover','#7b2cbf'],['שטיח מעופף','carpet','#d00000'],['ענן מעופף','cloudride','#ffffff'],['ברווז גומי טורבו','duck','#ffd000'],['טיל קטן','rocketride','#e5e5e5'],['סקייט יהלום','diamond','#48cae4']]}
 ];
 const ITEMS={};
 CATS.forEach(c=>c.items.forEach((it,i)=>{
   const bonus=(c.id==='ride'?RIDE_TIERS:TIERS)[i];
-  const mult={neck:1.5,trail:2,pet:3}[c.id]||1,price=Math.round((Math.pow(bonus,1.7)*0.9+10)*mult/5)*5;
+  const mult={neck:1.5,trail:2,pet:3,aura:2.5}[c.id]||1,price=Math.round((Math.pow(bonus,1.7)*0.9+10)*mult/5)*5;
   const id=c.id+'_'+i;
   ITEMS[id]={id,slot:c.id,name:it[0],s:it[1],c:it[2],e:it[3],bonus,price};
 }));
@@ -355,7 +390,7 @@ function freeSpot(minD=120){
 function edgeSpot(){const s=Math.floor(Math.random()*3);
   if(s===0)return {x:-30,y:rnd(160,H-40)};if(s===1)return {x:W+30,y:rnd(160,H-40)};return {x:rnd(40,W-40),y:H+30}}
 function addCoin(){const p=freeSpot(90);const big=Math.random()<0.1,L=G.cfg;const v=L&&L.bonus?(big?L.coinV*5:L.coinV):(big?10:2);G.coins.push({x:p.x,y:p.y,ph:Math.random()*6,v,big})}
-function earn(v){addMoney(v);if(G.boss&&G.boss.defeated)return false;if(G.cfg&&G.cfg.bonus){G.levelCash=(G.levelCash||0)+v;if(G.levelCash>=G.cfg.goal&&G.state==='play'){bonusGoal();return true}}return false}
+function earn(v,two){if(two)netSend({t:'earn',v});else addMoney(v);if(G.boss&&G.boss.defeated)return false;if(G.cfg&&G.cfg.bonus){G.levelCash=(G.levelCash||0)+v;if(G.levelCash>=G.cfg.goal&&G.state==='play'){bonusGoal();return true}}return false}
 function addDowner(atEdge=true){
   const p=atEdge?edgeSpot():freeSpot(230);
   const pol=!!(G.cfg&&G.cfg.final);
@@ -378,7 +413,8 @@ function startLevel(i){
     for(let k=0;k<L.downers;k++)addDowner(false);
   }
   G.invuln=1.5;G.starTimer=L.boss?2.5:rnd(4,6);G.heartTimer=L.final?rnd(7,12):rnd(18,26);G.spawnTimer=0;
-  G.tut=(i===0&&ROUND===1&&me&&!(me.bestLevel>0)&&!me.tutDone)?{step:0,moved:0,coin:false,shout:false,t:0}:null;
+  if(NET.coop&&G.p2){G.player.x=W/2-60;G.p2.x=W/2+60;G.p2.y=G.player.y;G.p2.walk=0}
+  G.tut=(!NET.coop&&i===0&&ROUND===1&&me&&!(me.bestLevel>0)&&!me.tutDone)?{step:0,moved:0,coin:false,shout:false,t:0}:null;
   G.state='play';hud();
 }
 function newGame(from=0){ROUND=Math.max(1,me&&me.round||1);G.lives=startLives();G.shouts=maxShouts();G.score=0;G.worldStartScore=0;startLevel(from)}
@@ -431,7 +467,7 @@ const finePtr=matchMedia('(pointer:fine)').matches;
 const TUT=[
   ()=>finePtr?'⌨️ זוזו עם החיצים (או לחצו וגררו בעכבר)':'👆 שימו אצבע על המסך וגררו לכל כיוון',
   ()=>'💰 עכשיו אספו מטבע',
-  ()=>finePtr?'📣 מוריד ידיים מתקרב! לחצו רווח לצעקה':'📣 מוריד ידיים מתקרב! לחצו על כפתור הצעקה',
+  ()=>finePtr?'📣 מבאס מתקרב! לחצו רווח לצעקה':'📣 מבאס מתקרב! לחצו על כפתור הצעקה',
   ()=>'🚀 אלופים! אספו מספיק מטבעות כדי לעבור שלב'];
 function tutTick(dt){const T=G.tut;
   const near=G.downers.some(d=>!d.fan&&dist(d,G.player)<shoutR()+40);sb.classList.toggle('near',near&&G.shouts>0&&G.state==='play');
@@ -459,12 +495,15 @@ function drawTapTo(){if(!G.tapTo||G.state!=='play')return;ctx.save();ctx.globalA
   ctx.beginPath();ctx.ellipse(G.tapTo.x,G.tapTo.y,16,8,0,0,7);ctx.stroke();ctx.restore()}
 G.tutOn=()=>G.tut;
 
-function shout(){
+function shout(actor){
   if(G.state!=='play')return;
-  const p=G.player;
-  if(G.shouts<=0){sfx.empty();p.talk='אין לי קול... צריך כוכב!';p.talkT=1;return}
+  if(NET.coop&&NET.mode==='guest'){const q=G.player;if(G.shouts<=0){sfx.empty();q.talk='אין לי קול... צריך כוכב!';q.talkT=1;return}
+    if(q.shoutT>0)return;q.shoutT=.4;sfx.shout();netSend({t:'sh'});return}
+  const isP2=!!actor&&actor===G.p2&&NET.coop;
+  const p=isP2?G.p2:G.player;
+  if((isP2?p.shouts:G.shouts)<=0){if(!isP2)sfx.empty();p.talk='אין לי קול... צריך כוכב!';p.talkT=1;return}
   if(p.shoutT>0)return;
-  G.shouts--;p.shoutT=0.4;sfx.shout();if(G.tut)G.tut.shout=true;
+  if(isP2)p.shouts--;else G.shouts--;p.shoutT=0.4;sfx.shout();if(G.tut)G.tut.shout=true;
   p.talk=pick(SHOUT_TALK());p.talkT=1.4;
   G.fx.push({type:'wave',x:p.x,y:p.y-30,r:20,life:.45*(1+.2*U('wide'))});
   let n=0;
@@ -474,13 +513,13 @@ function shout(){
       const a=Math.atan2(d.y-p.y,d.x-p.x);d.vx=Math.cos(a)*160;d.vy=Math.sin(a)*160-60;n++;
     }
   });
-  if(n){G.score+=50*n;sfx.fan();popText(p.x,p.y-90,'+'+50*n+' מעריצים!','#ff3d9a');if(earn((G.cfg.final?Math.round(G.cfg.coinV*.5):G.cfg.bonus?Math.round(G.cfg.coinV*1.5):3)*n))return}
+  if(n){G.score+=50*n;sfx.fan();popText(p.x,p.y-90,'+'+50*n+' מעריצים!','#ff3d9a');if(earn((G.cfg.final?Math.round(G.cfg.coinV*.5):G.cfg.bonus?Math.round(G.cfg.coinV*1.5):3)*n,isP2))return}
   for(let i=G.shots.length-1;i>=0;i--){const s=G.shots[i];if(dist(s,p)<180){G.shots.splice(i,1);G.score+=5;G.fx.push({type:'text',x:s.x,y:s.y,txt:'💖',col:'#ff3d9a',life:.8})}}
   const B=G.boss;
   if(B&&B.pm&&!B.defeated&&dist(B,p)<200*(1+.2*U('wide'))&&B.stunT<=0&&!(B.stunCd>G.t)){
     B.stunT=1.2;B.stunCd=G.t+4;B.hitT=.5;G.score+=100;const a=Math.atan2(B.y-p.y,B.x-p.x);B.vx=Math.cos(a)*260;B.vy=Math.sin(a)*260;
     B.talk=pick(['טוב טוב... קחו קצת!','אוקיי, נמצא תקציב!','רגע, אל תצעקו!']);B.talkT=1.6;popText(B.x,B.y-90,'+'+G.cfg.coinV+' ₪','#ffb300');
-    if(earn(G.cfg.coinV))return;
+    if(earn(G.cfg.coinV,isP2))return;
   }
   else if(B&&!B.pm&&!B.defeated&&dist(B,p)<240){
     B.hp--;B.hitT=.5;G.score+=100;
@@ -495,7 +534,7 @@ function shout(){
 G.shout=shout;
 function addMoney(v,raw){if(me){me.wallet+=raw?v:Math.round(v*(1+.25*U('wallet')))}}
 function hurt(p){
-  if(U('shield')>0){me.upg.shield--;savePlayer();G.invuln=1.6;sfx.star();G.fx.push({type:'wave',x:p.x,y:p.y-40,r:10,life:.5,col:'#22b8ff'});popText(p.x,p.y-90,'🛡️ המגן הציל!','#22b8ff');hud();return false}
+  if(p!==G.p2&&U('shield')>0){me.upg.shield--;savePlayer();G.invuln=1.6;sfx.star();G.fx.push({type:'wave',x:p.x,y:p.y-40,r:10,life:.5,col:'#22b8ff'});popText(p.x,p.y-90,'🛡️ המגן הציל!','#22b8ff');hud();return false}
   G.lives--;G.invuln=2+.75*U('armor');sfx.hurt();
   if(G.cfg&&G.cfg.final&&G.boss&&!G.boss.defeated&&G.levelCash>0){const tax=Math.ceil(G.levelCash*.15);G.levelCash-=tax;popText(p.x,p.y-120,'מס! -'+tax+' ₪','#ff4040')}
   p.talk='אאוץ\'! ביקורת!';p.talkT=1.2;
@@ -507,7 +546,7 @@ function popText(x,y,txt,col){G.fx.push({type:'text',x,y,txt,col,life:1.1})}
 
 function hud(){
   const L=G.cfg||levelCfg(G.level);
-  $('hLevel').textContent=(ROUND>1?'🔥סבב '+ROUND+' • ':'')+(L.final?'👑 שלב '+TOTAL+': ראש הממשלה!':'שלב '+(G.level+1)+'/'+TOTAL+': '+L.name);
+  $('hLevel').textContent=(NET.coop&&NET.other?'🤝 '+NET.other.name+' • ':'')+(ROUND>1&&!NET.coop?'🔥סבב '+ROUND+' • ':'')+(L.final?'👑 שלב '+TOTAL+': ראש הממשלה!':'שלב '+(G.level+1)+'/'+TOTAL+': '+L.name);
   $('hLives').textContent='❤️'.repeat(Math.max(0,G.lives))+'🤍'.repeat(Math.max(0,startLives()-G.lives))+(U('shield')?' 🛡️'+U('shield'):'');
   $('hShouts').textContent='📣'.repeat(G.shouts)+'▫️'.repeat(maxShouts()-G.shouts);
   $('hCoins').textContent=L.bonus?'💰 '+(G.levelCash||0).toLocaleString('en-US')+'/'+L.goal.toLocaleString('en-US')+' ₪':L.boss&&G.boss?'🗯️ אגו: '+G.boss.hp+'/'+G.boss.max:'💰 '+G.coinsGot+'/'+L.goal;
@@ -522,12 +561,7 @@ function show(id){
 }
 
 // ---------- update ----------
-function update(dt){
-  G.t+=dt;
-  G.clouds.forEach(c=>{c.x-=dt*10*c.s;if(c.x<-100)c.x=W+100});
-  if(G.state==='banner'){G.bannerT-=dt;if(G.bannerT<=0)startLevel(G.level+1);return}
-  if(G.state!=='play')return;
-  const L=G.cfg,p=G.player;
+function readMove(p){
   let mx=0,my=0;
   if(keys.ArrowLeft||keys.KeyA)mx-=1;
   if(keys.ArrowRight||keys.KeyD)mx+=1;
@@ -537,6 +571,37 @@ function update(dt){
   if(ptr&&!mx&&!my){const dx=ptr.x-p.x,dy=ptr.y-p.y,d=Math.hypot(dx,dy);if(d>8){mx=dx/d;my=dy/d}}
   if(mx||my||joyV)G.tapTo=null;
   if(G.tapTo&&!mx&&!my){const dx=G.tapTo.x-p.x,dy=G.tapTo.y-p.y,d=Math.hypot(dx,dy);if(d>10){mx=dx/d;my=dy/d}else G.tapTo=null}
+  return [mx,my];
+}
+function petTrail(p,mx,my,dt){
+  if(me&&me.eq.pet){const pt=G.pet||(G.pet={x:p.x,y:p.y,face:1,walk:0}),tx=p.x-p.face*48,ty=p.y+4,k=Math.min(1,dt*5);
+    const ox=pt.x;pt.x+=(tx-pt.x)*k;pt.y+=(ty-pt.y)*k;if(Math.abs(pt.x-ox)>.3)pt.face=pt.x>ox?1:-1;pt.walk=Math.hypot(tx-pt.x,ty-pt.y)>6?pt.walk+dt*14:0}
+  G.trail=G.trail||[];
+  if(me&&me.eq.trail&&(mx||my)){G.trailT=(G.trailT||0)-dt;if(G.trailT<=0){G.trailT=.07;G.trail.push({x:p.x-p.face*16+rnd(-8,8),y:p.y-8-rnd(0,40),vy:-rnd(10,35),life:.9,e:ITEMS[me.eq.trail].s,k:G.trail.length})}}
+  for(let i=G.trail.length-1;i>=0;i--){const q=G.trail[i];q.life-=dt;q.y+=q.vy*dt;if(q.life<=0)G.trail.splice(i,1)}
+}
+const hostP2=()=>NET.coop&&NET.mode==='host'?G.p2:null;
+function nearP(o){const P2=hostP2();return P2&&dist(o,P2)<dist(o,G.player)?P2:G.player}
+// guest: moves only its own hero locally (instant response) and mirrors everything else from the host
+function guestUpdate(dt){
+  G.t+=dt;G.clouds.forEach(c=>{c.x-=dt*10*c.s;if(c.x<-100)c.x=W+100});
+  if(G.state!=='play'&&G.state!=='banner')return;
+  const p=G.player;let mx=0,my=0;
+  if(G.state==='play'){[mx,my]=readMove(p);const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m}
+    p.x=Math.max(25,Math.min(W-25,p.x+mx*G.speed*dt));p.y=Math.max(140,Math.min(H-15,p.y+my*G.speed*dt));if(mx)p.face=mx>0?1:-1}
+  p.walk=(mx||my)?p.walk+dt*12:0;if(p.talkT>0)p.talkT-=dt;if(p.shoutT>0)p.shoutT-=dt;if(G.p2&&G.p2.talkT>0)G.p2.talkT-=dt;
+  petTrail(p,mx,my,dt);
+  for(let i=G.fx.length-1;i>=0;i--){const f=G.fx[i];f.life-=dt;if(f.type==='wave')f.r+=dt*400;else f.y-=dt*40;if(f.life<=0)G.fx.splice(i,1)}
+  const now=performance.now();if(now-NET.lastIn>50){NET.lastIn=now;netSend({t:'in',x:Math.round(p.x),y:Math.round(p.y),f:p.face,w:+p.walk.toFixed(2)})}
+}
+function update(dt){
+  if(NET.coop&&NET.mode==='guest'){guestUpdate(dt);return}
+  G.t+=dt;
+  G.clouds.forEach(c=>{c.x-=dt*10*c.s;if(c.x<-100)c.x=W+100});
+  if(G.state==='banner'){G.bannerT-=dt;if(G.bannerT<=0)startLevel(G.level+1);return}
+  if(G.state!=='play')return;
+  const L=G.cfg,p=G.player;
+  let [mx,my]=readMove(p);
   if(G.tut&&(mx||my))G.tut.moved+=G.speed*dt*Math.min(1,Math.hypot(mx,my));
   tutTick(dt);
   const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m}
@@ -549,19 +614,18 @@ function update(dt){
   if(G.invuln>0)G.invuln-=dt;
   const feet={x:p.x,y:p.y-20};
   // pet follows with a little drag (follow-through), trail particles while moving
-  if(me&&me.eq.pet){const pt=G.pet||(G.pet={x:p.x,y:p.y,face:1,walk:0}),tx=p.x-p.face*48,ty=p.y+4,k=Math.min(1,dt*5);
-    const ox=pt.x;pt.x+=(tx-pt.x)*k;pt.y+=(ty-pt.y)*k;if(Math.abs(pt.x-ox)>.3)pt.face=pt.x>ox?1:-1;pt.walk=Math.hypot(tx-pt.x,ty-pt.y)>6?pt.walk+dt*14:0}
-  G.trail=G.trail||[];
-  if(me&&me.eq.trail&&(mx||my)){G.trailT=(G.trailT||0)-dt;if(G.trailT<=0){G.trailT=.07;G.trail.push({x:p.x-p.face*16+rnd(-8,8),y:p.y-8-rnd(0,40),vy:-rnd(10,35),life:.9,e:ITEMS[me.eq.trail].s,k:G.trail.length})}}
-  for(let i=G.trail.length-1;i>=0;i--){const q=G.trail[i];q.life-=dt;q.y+=q.vy*dt;if(q.life<=0)G.trail.splice(i,1)}
+  petTrail(p,mx,my,dt);
+  const P2=hostP2(),feet2=P2?{x:P2.x,y:P2.y-20}:null;
+  if(P2){if(P2.talkT>0)P2.talkT-=dt;if(P2.shoutT>0)P2.shoutT-=dt}
 
   // coins
   for(let i=G.coins.length-1;i>=0;i--){
     const c=G.coins[i];c.ph+=dt*4;
     {const mg=U('magnet');if(mg){const R=[0,90,140,200][mg],dd=dist(c,feet);if(dd<R&&dd>1){c.x+=(feet.x-c.x)/dd*340*dt;c.y+=(feet.y-c.y)/dd*340*dt}}}
-    if(dist(c,feet)<36){
+    const by2=!(dist(c,feet)<36)&&!!P2&&dist(c,feet2)<36;
+    if(dist(c,feet)<36||by2){
       G.coins.splice(i,1);G.coinsGot++;if(G.tut)G.tut.coin=true;G.score+=10;sfx.coin();popText(c.x,c.y-20,'+'+c.v+' ₪','#ffb300');
-      if(L.bonus){if(earn(c.v))return}else{addMoney(c.v);if(G.coinsGot>=L.goal){levelDone();return}}
+      if(L.bonus){if(earn(c.v,by2))return}else{addMoney(c.v);if(G.coinsGot>=L.goal){levelDone();return}}
       addCoin();
     }
   }
@@ -570,8 +634,9 @@ function update(dt){
   if(G.starTimer<=0&&G.stars.length<(L.boss?2:1)){const s=freeSpot(140);G.stars.push({x:s.x,y:s.y,life:7});G.starTimer=(L.boss?rnd(1.5,2.5):L.final?rnd(5,7):rnd(5,8))*(1-.18*U('star'))}
   for(let i=G.stars.length-1;i>=0;i--){
     const s=G.stars[i];s.life-=dt;
-    if(dist(s,feet)<38){G.stars.splice(i,1);G.score+=30;sfx.star();
-      if(G.shouts<maxShouts()){G.shouts++;popText(s.x,s.y-20,'מעשה טוב! +1 📣','#22b8ff')}else popText(s.x,s.y-20,'מעשה טוב! +30','#22b8ff');
+    const s2=!(dist(s,feet)<38)&&!!P2&&dist(s,feet2)<38;
+    if(dist(s,feet)<38||s2){G.stars.splice(i,1);G.score+=30;sfx.star();
+      if(s2?P2.shouts<P2.max:G.shouts<maxShouts()){if(s2)P2.shouts++;else G.shouts++;popText(s.x,s.y-20,'מעשה טוב! +1 📣','#22b8ff')}else popText(s.x,s.y-20,'מעשה טוב! +30','#22b8ff');
       G.fx.push({type:'wave',x:s.x,y:s.y,r:10,life:.4,col:'#7fdcff'});hud();continue}
     if(s.life<=0)G.stars.splice(i,1);
   }
@@ -581,7 +646,7 @@ function update(dt){
     if(G.heartTimer<=0&&G.hearts.length<1&&G.lives<MAX_LIVES){const s=freeSpot(180);G.hearts.push({x:s.x,y:s.y,life:L.final?5:6});G.heartTimer=L.final?rnd(9,16):rnd(20,30)}
     for(let i=G.hearts.length-1;i>=0;i--){
       const h=G.hearts[i];h.life-=dt;
-      if(dist(h,feet)<36){G.hearts.splice(i,1);if(G.lives<MAX_LIVES)G.lives++;sfx.heart();popText(h.x,h.y-20,'+1 ❤️','#ff2e63');hud();continue}
+      if(dist(h,feet)<36||(P2&&dist(h,feet2)<36)){G.hearts.splice(i,1);if(G.lives<MAX_LIVES)G.lives++;sfx.heart();popText(h.x,h.y-20,'+1 ❤️','#ff2e63');hud();continue}
       if(h.life<=0)G.hearts.splice(i,1);
     }
   }
@@ -593,7 +658,7 @@ function update(dt){
     else if(B.stunT>0){B.stunT-=dt;B.x=Math.max(60,Math.min(W-60,B.x+B.vx*dt));B.y=Math.max(170,Math.min(H-50,B.y+B.vy*dt));B.vx*=.95;B.vy*=.95}
     else{
       if(B.pm){const ph=G.levelCash>=L.goal*.66?3:G.levelCash>=L.goal*.33?2:1;if(ph>(B.phase||1)){B.phase=ph;B.talk=ph===2?'עכשיו אני כועס! 😠':'מצב חירום! מסים לכולם! 🔥';B.talkT=2;G.fx.push({type:'wave',x:B.x,y:B.y,r:20,life:.6,col:'#ff3030'});sfx.hurt()}}
-      const PH=B.pm?(B.phase||1):0,dx=p.x-B.x,dy=(p.y-30)-B.y,dd=Math.hypot(dx,dy)||1,bs=(B.pm?[0,110,135,165][PH]:45+(B.max-B.hp)*4)*(1+.08*hardK());
+      const tp=nearP(B),PH=B.pm?(B.phase||1):0,dx=tp.x-B.x,dy=(tp.y-30)-B.y,dd=Math.hypot(dx,dy)||1,bs=(B.pm?[0,110,135,165][PH]:45+(B.max-B.hp)*4)*(1+.08*hardK());
       B.vx+=((dx/dd)*bs-B.vx)*dt*1.5;B.vy+=((dy/dd)*bs-B.vy)*dt*1.5;
       B.x=Math.max(60,Math.min(W-60,B.x+B.vx*dt));B.y=Math.max(170,Math.min(H-50,B.y+B.vy*dt));
       B.shootT-=dt;
@@ -609,13 +674,14 @@ function update(dt){
         B.shootT=B.hp<=4?2:2.4;}beep(160,.15,'square',.05);
       }
       if(B.talkT<=-3){B.talk=pick(B.pm?PM_TALK():BOSS_TALK());B.talkT=1.6}
-      if(dd<62&&G.invuln<=0){B.x-=dx/dd*100;B.y-=dy/dd*100;if(hurt(p))return}
+      if(dd<62&&G.invuln<=0){B.x-=dx/dd*100;B.y-=dy/dd*100;if(hurt(tp))return}
     }
   }
   for(let i=G.shots.length-1;i>=0;i--){
     const s=G.shots[i];s.x+=s.vx*dt;s.y+=s.vy*dt;
     if(s.x<-60||s.x>W+60||s.y<-60||s.y>H+60){G.shots.splice(i,1);continue}
-    if(Math.hypot(s.x-p.x,s.y-(p.y-40))<30&&G.invuln<=0){G.shots.splice(i,1);if(hurt(p))return}
+    const hp=[p,P2].find(q=>q&&Math.hypot(s.x-q.x,s.y-(q.y-40))<30);
+    if(hp&&G.invuln<=0){G.shots.splice(i,1);if(hurt(hp))return}
   }
   // downers
   const active=G.downers.filter(d=>!d.fan).length;
@@ -627,12 +693,12 @@ function update(dt){
     d.talkT-=dt;if(d.talkT<-2.5&&!d.fan){d.talk=pick(d.pol?POL_TALK():DOWN_TALK());d.talkT=1.8}
     if(d.fan){d.x+=d.vx*dt;d.y+=d.vy*dt;d.vy-=40*dt;
       if(d.x<-80||d.x>W+80||d.y<-80||d.y>H+80)G.downers.splice(i,1);continue}
-    const dx=p.x-d.x,dy=(p.y-10)-d.y,dd=Math.hypot(dx,dy)||1;
+    const tq=nearP(d),dx=tq.x-d.x,dy=(tq.y-10)-d.y,dd=Math.hypot(dx,dy)||1;
     const wob=Math.sin(d.ph)*0.6,sp=L.boss?110:L.speed;
     d.vx+=((dx/dd)*sp-d.vx)*dt*2.2+wob*dy/dd*20*dt;
     d.vy+=((dy/dd)*sp-d.vy)*dt*2.2-wob*dx/dd*20*dt;
     d.x+=d.vx*dt;d.y+=d.vy*dt;
-    if(dd<38&&G.invuln<=0){d.x-=dx/dd*120;d.y-=dy/dd*120;if(hurt(p))return}
+    if(dd<38&&G.invuln<=0){d.x-=dx/dd*120;d.y-=dy/dd*120;if(hurt(tq))return}
   }
   for(let i=G.fx.length-1;i>=0;i--){const f=G.fx[i];f.life-=dt;if(f.type==='wave')f.r+=dt*400;else f.y-=dt*40;if(f.life<=0)G.fx.splice(i,1)}
   hud();
@@ -646,9 +712,9 @@ function recordBest(reached){
   me.bestLevel=Math.max(me.bestLevel||0,reached);me.bestScore=Math.max(me.bestScore||0,G.score);savePlayer();cloudPush();
 }
 function levelDone(){
-  const bonus=50+10*G.level,cash=5+G.level;G.score+=bonus;addMoney(cash);sfx.win();
-  recordBest(G.level+1);hud();
-  if(levelCfg(G.level+1).world!==levelCfg(G.level).world){
+  const bonus=50+10*G.level,cash=5+G.level;G.score+=bonus;addMoney(cash);if(NET.coop)netSend({t:'earn',v:cash});sfx.win();
+  if(!NET.coop)recordBest(G.level+1);hud();
+  if(!NET.coop&&levelCfg(G.level+1).world!==levelCfg(G.level).world){
     G.state='between';const w=levelCfg(G.level).world,next=levelCfg(G.level+1);
     $('lvTitle').textContent='עולם "'+w.name+'" הושלם! 🎊';
     $('lvText').innerHTML=w.msg()+'<br>💵 +'+cash+' ₪ בונוס • 👛 בארנק: '+me.wallet+' ₪<br>🚩 נקודת שמירה חדשה!<br>'+
@@ -664,6 +730,7 @@ function bonusGoal(){
   levelDone();
 }
 function winGame(){
+  if(NET.coop){coopEnd(true);return}
   const r=ROUND,bud=budgetOf(r);
   G.state='win';recordBest(TOTAL);me.checkpoint=0;addMoney(bud,true);me.wins=(me.wins||0)+1;me.round=r+1;savePlayer();
   $('winRound').textContent=r>1?'🔥 סבב '+r+' הושלם!':'';
@@ -677,6 +744,7 @@ function winGame(){
   if(r>1)playPersonalClip(reveal);else playClip(reveal); // round 1 -> the full clip; every harder round -> a personal clip
 }
 function gameOver(){
+  if(NET.coop){coopEnd(false);return}
   G.state='over';recordBest(G.level+1);
   const cp=cpOf(G.level);
   $('overScore').textContent='הגעתם לשלב '+(G.level+1)+' • ניקוד: '+G.score+' • 👛 '+me.wallet+' ₪';
@@ -688,7 +756,7 @@ function retryCheckpoint(){const cp=cpOf(G.level);G.lives=startLives();G.shouts=
 // ---------- hero (Yonatan / Hadas) ----------
 function applyHeroTexts(){
   document.querySelectorAll('.hn').forEach(e=>e.textContent=HN());
-  $('mIntro').innerHTML=HN()+g(' רוצה להיות <b>הכי גדול</b>',' רוצה להיות <b>הכי גדולה</b>')+' ולהרוויח הרבה כסף, אבל ה<b>מורידי־ידיים</b> אומרים '+g('לו "לא תצליח!"','לה "לא תצליחי!"')+' 🙄';
+  $('mIntro').innerHTML=HN()+g(' רוצה להיות <b>הכי גדול</b>',' רוצה להיות <b>הכי גדולה</b>')+' ולהרוויח הרבה כסף, אבל ה<b>מבאסים</b> אומרים '+g('לו "לא תצליח!"','לה "לא תצליחי!"')+' 🙄';
   $('overGive').textContent=HN()+g(' אף פעם לא מוותר!',' אף פעם לא מוותרת!');
   $('winTitle').textContent=HN()+g(' הגיע רחוק!',' הגיעה רחוק!');
   $('btnHero').textContent='🔄 לשחק עם '+(hero==='m'?'הדס':'יונתן');
@@ -709,6 +777,7 @@ function goMenu(){
   me.upg=me.upg||{};const rd=Math.max(1,me.round||1);
   $('mRound').textContent=rd>1?' 🔥 סבב '+rd+' (תקציב '+fmt(budgetOf(rd))+' ₪)':'';
   $('btnPlay').textContent=rd>1?'🔥 סבב '+rd+' מההתחלה':'שחק מההתחלה 🚀';
+  if(NET.pending){const c=NET.pending;NET.pending=null;setTimeout(()=>{openCoop();$('inCode').value=c;coopJoin(c)},0)}
   show('sMenu');
 }
 $('loginForm').addEventListener('submit',e=>{
@@ -1026,6 +1095,109 @@ function playPersonalClip(after){
 function savePersonalClip(){if(!pcBlob)return;const url=URL.createObjectURL(pcBlob),l=document.createElement('a');l.href=url;l.download=(PCDATA?PCDATA.name:'my')+'-אמרתי-לכם.'+pcExt;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),5000)}
 G.pcFrame=(cv,tt,d)=>{PCDATA=d||PCDATA;pcFrame(cv.getContext('2d'),tt,PCDATA)};G.playPC=d=>{PCDATA=d||PCDATA;playPersonalClip()};
 
+// ---------- online co-op: room code + link, PeerJS data channel ----------
+const PEER_PREFIX='msr-rahok-',CODE_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function loadPeer(){return window.Peer?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';sc.onload=ok;sc.onerror=()=>no(new Error('peerjs'));document.head.appendChild(sc)})}
+function newCode(){let c='';for(let i=0;i<5;i++)c+=CODE_ABC[Math.floor(Math.random()*CODE_ABC.length)];return c}
+function myInfo(){return {name:cleanName(me.name),hero:me.hero==='f'?'f':'m',eq:Object.assign({},me.eq),ms:maxShouts()}}
+function netSend(m){try{if(NET.conn&&NET.conn.open)NET.conn.send(m)}catch(e){}}
+function coopStatus(t){$('coopStatus').textContent=t}
+function roomLink(){return location.origin+location.pathname+'?room='+NET.code}
+function openCoop(){$('coopHome').style.display='block';$('coopRoom').style.display='none';$('btnCoopStart').style.display='none';coopStatus('');show('sCoop')}
+function netClose(bye){NET.closing=true;if(bye)netSend({t:'bye'});
+  try{NET.conn&&NET.conn.close()}catch(e){}try{NET.peer&&NET.peer.destroy()}catch(e){}
+  Object.assign(NET,{mode:null,peer:null,conn:null,code:null,other:null,coop:false});G.p2=null;
+  if(FORCE){FORCE=null;resize()}setTimeout(()=>{NET.closing=false},300)}
+function netLost(){if(NET.closing||!NET.mode)return;const was=NET.coop;netClose(false);if(!me)return;goMenu();openCoop();coopStatus(was?'😢 החבר התנתק מהמשחק':'😢 החיבור נותק')}
+function setupConn(c){NET.conn=c;
+  c.on('open',()=>netSend(Object.assign({t:'hello'},myInfo())));
+  c.on('data',onNet);c.on('close',netLost);c.on('error',netLost)}
+async function coopCreate(){
+  coopStatus('פותח חדר... ⏳');try{await loadPeer()}catch(e){coopStatus('אין חיבור לאינטרנט כרגע 😕');return}
+  netClose(false);NET.mode='host';NET.code=newCode();
+  const peer=new Peer(PEER_PREFIX+NET.code);NET.peer=peer;
+  peer.on('open',()=>{$('coopHome').style.display='none';$('coopRoom').style.display='block';$('coopCode').textContent=NET.code;$('coopLink').textContent=roomLink();
+    $('btnCoopShare').textContent='📤 שלחו קישור לחבר';coopStatus('⏳ מחכים שהחבר ייכנס...')});
+  peer.on('connection',c=>{if(NET.conn&&NET.conn.open){c.close();return}setupConn(c)});
+  peer.on('error',e=>{if(e.type==='unavailable-id'){coopCreate();return}if(!NET.conn)coopStatus('בעיה בחיבור ('+e.type+'). נסו שוב')});
+}
+async function coopJoin(code){
+  code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);
+  if(code.length!==5){coopStatus('הקוד צריך להיות 5 תווים');return}
+  coopStatus('מתחבר לחדר '+code+'... ⏳');try{await loadPeer()}catch(e){coopStatus('אין חיבור לאינטרנט כרגע 😕');return}
+  netClose(false);NET.mode='guest';NET.code=code;
+  const peer=new Peer();NET.peer=peer;
+  peer.on('open',()=>{const c=peer.connect(PEER_PREFIX+code,{reliable:true,serialization:'json'});setupConn(c);
+    setTimeout(()=>{if(NET.mode==='guest'&&!NET.other){netClose(false);coopStatus('לא מצאנו חדר עם הקוד '+code+'. בדקו שהחבר עדיין בחדר')}},12000)});
+  peer.on('error',e=>{if(e.type==='peer-unavailable'){netClose(false);coopStatus('לא מצאנו חדר עם הקוד '+code+' 🤔')}else if(!NET.other)coopStatus('בעיה בחיבור ('+e.type+'). נסו שוב')});
+}
+function coopStartHost(){
+  if(!NET.conn||!NET.conn.open||!NET.other)return;
+  NET.coop=true;FORCE=[W,H];ROUND=1;G.lives=startLives();G.shouts=maxShouts();G.score=0;G.worldStartScore=0;
+  const o=NET.other;G.p2={x:W/2+60,y:H/2+60,face:-1,walk:0,talk:'',talkT:0,shoutT:0,shouts:o.ms,max:o.ms,eq:o.eq,hero:o.hero,name:o.name};
+  netSend({t:'start',W,H});startLevel(0);show(null);
+}
+function coopStartGuest(m){
+  FORCE=[m.W,m.H];resize();NET.coop=true;ROUND=1;
+  Object.assign(G,{level:-1,cfg:levelCfg(0),coins:[],downers:[],stars:[],hearts:[],shots:[],fx:[],boss:null,pet:null,trail:[],tut:null,tapTo:null,score:0,lives:startLives(),shouts:maxShouts(),invuln:1.5,speed:speedOf(me.eq),state:'play'});
+  G.player={x:W/2+60,y:H/2+60,face:-1,walk:0,talk:'',talkT:0,shoutT:0};G.p2=null;show(null);hud();
+}
+function applySnap(m){
+  const p=G.player;
+  if(G.level!==m.lv){G.level=m.lv;G.cfg=levelCfg(m.lv);p.x=W/2+60;p.y=m.a[1];G.pet=null;G.trail=[]}
+  Object.assign(G,{state:m.s,bannerTxt:m.bt,score:m.sc,lives:m.li,levelCash:m.lc,invuln:m.inv,coins:m.c,downers:m.d,stars:m.st,hearts:m.h,shots:m.sh,boss:m.bo,fx:m.fx});
+  const a=m.a,o=G.p2||(G.p2={});const nt=a[4]&&a[4]!==o.talk;
+  Object.assign(o,{x:a[0],y:a[1],face:a[2],walk:a[3],shoutT:a[6],eq:NET.other.eq,hero:NET.other.hero,name:NET.other.name});if(a[4]){o.talk=a[4];if(nt||o.talkT<=0)o.talkT=a[5]}
+  const b=m.b;if(b[0]&&(b[0]!==p.talk||p.talkT<=0)){p.talk=b[0];p.talkT=b[1]}G.shouts=b[3];
+  hud();
+}
+function netTick(){const now=performance.now();if(now-NET.lastSt<50||!G.p2||!['play','banner'].includes(G.state))return;NET.lastSt=now;
+  const p=G.player,P=G.p2,r=v=>Math.round(v*100)/100;
+  netSend({t:'st',lv:G.level,s:G.state,bt:G.bannerTxt||'',sc:G.score,li:G.lives,lc:G.levelCash||0,inv:r(Math.max(0,G.invuln)),
+    a:[Math.round(p.x),Math.round(p.y),p.face,r(p.walk),p.talkT>0?p.talk:'',r(p.talkT),r(Math.max(0,p.shoutT))],
+    b:[P.talkT>0?P.talk:'',r(P.talkT),r(Math.max(0,P.shoutT)),P.shouts,P.max],
+    c:G.coins,d:G.downers,st:G.stars,h:G.hearts,sh:G.shots,bo:G.boss,fx:G.fx.slice(-24)})}
+function coopEnd(win,from){
+  const lv=from?from.lv:G.level,sc=from?from.sc:G.score,rew=from?from.rew:(win?COOP_WIN:0);
+  G.state='over';if(rew)addMoney(rew,true);savePlayer();
+  if(!from)netSend({t:'end',win,lv,sc,rew});
+  $('ceBig').textContent=win?'👑🤝👑':'😅🤝';
+  $('ceTitle').textContent=win?'ניצחתם ביחד! ראש הממשלה נתן תקציב!':'אופס! נגמרו החיים לשניכם';
+  $('ceText').innerHTML=(win?'💰 כל אחד מכם קיבל <b>'+fmt(rew)+' ₪</b> לארנק!<br>':'הגעתם ביחד לשלב <b>'+(lv+1)+'</b><br>')+'ניקוד משותף: '+sc+' 🌟<br>👛 הארנק שלך: '+fmt(me.wallet)+' ₪';
+  $('btnCoopAgain').style.display=NET.mode==='host'?'inline-block':'none';
+  $('ceText').innerHTML+=NET.mode==='guest'?'<br><small>⏳ אם החבר יתחיל שוב – תצטרפו אוטומטית</small>':'';
+  show('sCoopEnd');(win?sfx.win:sfx.hurt)();
+}
+function onNet(m){if(!m||!m.t)return;
+  switch(m.t){
+    case 'hello':NET.other={name:cleanName(m.name),hero:m.hero==='f'?'f':'m',eq:(m.eq&&typeof m.eq==='object')?m.eq:{},ms:Math.max(1,Math.min(9,m.ms|0||3))};
+      if(NET.mode==='host'){coopStatus('✅ '+NET.other.name+' נכנס/ה לחדר! מוכנים?');$('btnCoopStart').style.display='inline-block';sfx.coin()}
+      else{coopStatus('✅ נכנסתם לחדר של '+NET.other.name+'. מחכים שיתחיל...');sfx.coin()}break;
+    case 'start':if(NET.mode==='guest')coopStartGuest(m);break;
+    case 'st':if(NET.mode==='guest'&&NET.coop&&G.player)applySnap(m);break;
+    case 'in':if(NET.mode==='host'&&G.p2){G.p2.x=+m.x||G.p2.x;G.p2.y=+m.y||G.p2.y;G.p2.face=m.f<0?-1:1;G.p2.walk=+m.w||0}break;
+    case 'sh':if(NET.mode==='host'&&G.p2)shout(G.p2);break;
+    case 'earn':if(NET.mode==='guest'){addMoney(Math.max(0,Math.min(1e6,+m.v||0)));savePlayer();hud()}break;
+    case 'end':if(NET.mode==='guest')coopEnd(!!m.win,{lv:m.lv|0,sc:m.sc|0,rew:Math.max(0,Math.min(COOP_WIN,m.rew|0))});break;
+    case 'bye':netLost();break;
+  }
+}
+$('btnCoop').onclick=()=>{beep(600,.05);openCoop()};
+$('btnCoopCreate').onclick=()=>{beep(600,.05);coopCreate()};
+$('btnCoopJoin').onclick=()=>{beep(600,.05);coopJoin($('inCode').value)};
+$('inCode').addEventListener('keydown',e=>{if(e.key==='Enter')coopJoin($('inCode').value)});
+$('btnCoopStart').onclick=()=>{beep(600,.05);coopStartHost()};
+$('btnCoopAgain').onclick=()=>{beep(600,.05);coopStartHost()};
+$('btnCoopBack').onclick=()=>{netClose(true);goMenu()};
+$('btnCoopMenu').onclick=()=>{netClose(true);goMenu()};
+const inviteText=()=>cleanName(me.name)+' מזמין/ה אותך לשחק איתו/ה ב"מי שיגיע רחוק"! 🎮 קוד החדר: '+NET.code;
+$('btnCoopShare').onclick=async()=>{const url=roomLink();
+  if(navigator.share){try{await navigator.share({title:'מי שיגיע רחוק',text:inviteText(),url});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(inviteText()+' '+url);$('btnCoopShare').textContent='✅ הקישור הועתק – הדביקו לחבר'}catch(e){$('btnCoopShare').textContent='העתיקו את הקישור למטה 👇'}};
+$('btnCoopWa').onclick=()=>{window.open('https://wa.me/?text='+encodeURIComponent(inviteText()+' '+roomLink()),'_blank')};
+{const q=new URLSearchParams(location.search).get('room');if(q){NET.pending=q;try{history.replaceState(null,'',location.pathname)}catch(e){}}}
+G.net=NET;G.coopStartHost=coopStartHost;G.onNet=onNet;
+
 // ---------- drawing helpers ----------
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)}
 function circ(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
@@ -1143,6 +1315,7 @@ function drawRide(it,t,F){
 }
 function drawBack(it,t,F){
   const c=it.c,bx=-F*12;
+  if(it.s==='emo'){emo(it.e,-F*16,-44+Math.sin(t*3)*2,40);return}
   switch(it.s){
     case 'cape':case 'rainbowcape':{const w=Math.sin(t*8)*4;
       if(it.s==='rainbowcape'){RAINBOW.forEach((col,i)=>{ctx.fillStyle=col;ctx.beginPath();const y0=-44+i*6;ctx.moveTo(-13,y0);ctx.lineTo(13,y0);ctx.lineTo(13+i*1.4-F*w,y0+6);ctx.lineTo(-13-i*1.4-F*w,y0+6);ctx.fill()});
@@ -1190,7 +1363,7 @@ function drawShirt(it){
     ctx.fillStyle='#fff';ctx.font='bold 14px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(it.e,0,-31)}
 }
 function drawHand(it,hx,hy,t){
-  const c=it.c;ctx.save();ctx.translate(hx,hy);
+  const c=it.c;if(it.s==='emo'){emo(it.e,hx,hy-6,26);return}ctx.save();ctx.translate(hx,hy);
   switch(it.s){
     case 'banana':ctx.strokeStyle=c;ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.arc(4,-6,10,Math.PI*.6,Math.PI*1.4,true);ctx.stroke();break;
     case 'icecream':ctx.fillStyle='#d4a373';ctx.beginPath();ctx.moveTo(-5,-2);ctx.lineTo(5,-2);ctx.lineTo(0,12);ctx.fill();ctx.fillStyle=c;circ(0,-6,7);ctx.fillStyle='#e63946';circ(2,-13,2.5);break;
@@ -1225,8 +1398,11 @@ function drawGlasses(it,ex){
     case 'laser':ctx.save();ctx.shadowColor=c;ctx.shadowBlur=10;ctx.fillStyle=c;rr(L-7,y-4,26,8,4);ctx.fill();ctx.restore();ctx.fillStyle='#fff';ctx.fillRect(L-3,y-1,18,2);break;
   }
 }
+function emo(e,x,y,size){ctx.save();ctx.font=size+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(e,x,y);ctx.restore()}
+function drawAura(it,t){for(let k=0;k<4;k++){const a=t*2.2+k*Math.PI/2,x=Math.cos(a)*34,y=-70+Math.sin(a)*12,s=16+4*Math.sin(a);emo(it.e,x,y,s)}}
 function drawHat(it,F,t){
   const c=it.c;
+  if(it.s==='emo'){emo(it.e,0,-86,38);return}
   switch(it.s){
     case 'cap':ctx.fillStyle=c;ctx.beginPath();ctx.arc(0,-68,18,Math.PI,0);ctx.fill();ctx.fillRect(F>0?2:-26,-70,24,5);ctx.fillStyle='#fff';circ(0,-84,3);break;
     case 'beanie':ctx.fillStyle=c;ctx.beginPath();ctx.arc(0,-67,19,Math.PI,0);ctx.fill();ctx.fillStyle='#fff';rr(-19,-70,38,7,3);ctx.fill();circ(0,-88,5.5);break;
@@ -1249,6 +1425,7 @@ function drawHat(it,F,t){
 }
 function drawNeck(it,F,t){
   const c=it.c;
+  if(it.s==='emo'){emo(it.e,0,-38,18);return}
   switch(it.s){
     case 'bow':ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(0,-45);ctx.lineTo(-10,-50);ctx.lineTo(-10,-40);ctx.closePath();ctx.moveTo(0,-45);ctx.lineTo(10,-50);ctx.lineTo(10,-40);ctx.closePath();ctx.fill();circ(0,-45,3);break;
     case 'scarf':ctx.fillStyle=c;rr(-15,-49,30,8,4);ctx.fill();{const w=Math.sin(t*7)*3;rr(-F*9-4+(-F*w),-45,8,18,3);ctx.fill()}ctx.fillStyle='#fff7';ctx.fillRect(-15,-46,30,2);break;
@@ -1264,6 +1441,7 @@ function drawNeck(it,F,t){
 }
 // pet: drawn at the current transform, feet at (0,0)
 function drawPet(it,F,t,walk){
+  if(it.s==='emo'){const hop=Math.abs(Math.sin(walk||0))*6;ctx.fillStyle='rgba(0,0,0,.16)';ctx.beginPath();ctx.ellipse(0,0,13,4,0,0,7);ctx.fill();ctx.save();ctx.translate(0,-16-hop);ctx.scale(-F,1);emo(it.e,0,0,32);ctx.restore();return}
   const c=it.c,s=it.s,fly=s==='parrot'||s==='dragon';
   const hop=fly?0:Math.abs(Math.sin(walk||0))*5,fy=fly?-34+Math.sin(t*5)*4:0;
   ctx.fillStyle='rgba(0,0,0,.16)';ctx.beginPath();ctx.ellipse(0,0,13,4,0,0,7);ctx.fill();
@@ -1340,6 +1518,7 @@ function drawDanny(o){
   else if(girl){ctx.fillStyle='#ff4fa3';ctx.beginPath();ctx.moveTo(F*6,-80);ctx.lineTo(F*16,-86);ctx.lineTo(F*16,-74);ctx.closePath();ctx.moveTo(F*6,-80);ctx.lineTo(-F*4,-86);ctx.lineTo(-F*4,-74);ctx.closePath();ctx.fill();ctx.fillStyle='#ff85c0';circ(F*6,-80,3.5)}
   else{ctx.fillStyle='#ffb703';ctx.beginPath();ctx.arc(0,-68,18,Math.PI,0);ctx.fill();ctx.fillRect(F>0?2:-26,-70,24,5);ctx.fillStyle='#fb8500';circ(0,-84,3)}
   if(eq.hand)drawHand(ITEMS[eq.hand],hx,hy,t);
+  if(eq.aura)drawAura(ITEMS[eq.aura],t);
   ctx.restore();
   return rh;
 }
@@ -1353,8 +1532,16 @@ function drawPreview(canvas,eq,s){
     drawDanny({eq,face:1,t:1.2,walk:0})}finally{ctx=old}
 }
 
+function nameTag(x,y,txt,bg){ctx.save();ctx.font='bold 13px Arial';const w=ctx.measureText(txt).width+14;ctx.fillStyle=bg;rr(x-w/2,y,w,19,9);ctx.fill();
+  ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,x,y+10);ctx.restore()}
+function drawOther(o){
+  if(!(G.invuln>0&&Math.floor(G.t*12)%2)){ctx.save();ctx.translate(o.x,o.y);
+    const rh=drawDanny({hero:o.hero,eq:o.eq||{},face:o.face||1,t:G.t,walk:o.walk||0,shouting:o.shoutT>0});ctx.restore();
+    if(o.talkT>0)bubble(o.x,o.y-108-rh,o.talk,'#fff','#0b7a55')}
+  nameTag(o.x,o.y+8,o.name||'חבר','#059669')}
 function drawPlayer(){
-  const p=G.player;if(G.invuln>0&&Math.floor(G.t*12)%2)return;
+  const p=G.player;if(NET.coop)nameTag(p.x,p.y+8,me?cleanName(me.name):'אני','#e2590b');
+  if(G.invuln>0&&Math.floor(G.t*12)%2)return;
   ctx.save();ctx.translate(p.x,p.y);
   const rh=drawDanny({eq:me?me.eq:{},face:p.face,t:G.t,walk:p.walk,shouting:p.shoutT>0});
   ctx.restore();
@@ -1428,6 +1615,7 @@ function draw(){
   G.coins.forEach(drawCoin);G.stars.forEach(drawStar);G.hearts.forEach(drawHeart);
   if(G.trail&&G.trail.length)drawTrailFx(G.trail);
   const objs=[...G.downers.map(d=>({y:d.y,f:()=>drawDowner(d)})),{y:G.player.y,f:drawPlayer}];
+  if(NET.coop&&G.p2)objs.push({y:G.p2.y,f:()=>drawOther(G.p2)});
   if(me&&me.eq.pet&&G.pet){const pt=G.pet;objs.push({y:pt.y-1,f:()=>{ctx.save();ctx.translate(pt.x,pt.y);drawPet(ITEMS[me.eq.pet],pt.face,G.t,pt.walk);ctx.restore()}})}
   objs.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
   if(G.boss)drawBoss(G.boss);
@@ -1445,15 +1633,16 @@ function draw(){
     ctx.font='bold '+(W<600?15:22)+'px Arial';ctx.fillStyle='#fff';const nx=levelCfg(G.level+1);ctx.fillText(nx.final?'⚠️ שלב 10: ראש הממשלה מחכה!':'הבא: שלב '+(G.level+2)+' – יעד '+nx.goal.toLocaleString('en-US')+' ₪'+(G.level+1===2?' • מעכשיו יש לבבות ❤️':''),W/2,280)}
 }
 // ---------- pause / main menu / background music / mute ----------
-function pauseGame(){if(G.state!=='play')return;G.state='pause';for(const k in keys)keys[k]=false;
+function pauseGame(){if(G.state!=='play'||NET.coop)return;G.state='pause';for(const k in keys)keys[k]=false;
   $('pauseInfo').textContent='שלב '+(G.level+1)+'/'+TOTAL+' • 💰 '+(G.levelCash||0).toLocaleString('en-US')+'/'+G.cfg.goal.toLocaleString('en-US')+' ₪';show('sPause')}
 function resumeGame(){if(G.state!=='pause')return;G.state='play';G.invuln=Math.max(G.invuln||0,1);show(null)}
 G.pause=pauseGame;G.resume=resumeGame;
-$('btnPause').onclick=pauseGame;$('btnResume').onclick=resumeGame;
+$('btnPause').onclick=()=>{if(NET.coop){if(confirm('לצאת מהמשחק המשותף?')){netClose(true);goMenu()}return}pauseGame()};$('btnResume').onclick=resumeGame;
 $('btnRestartLv').onclick=()=>{G.state='play';startLevel(G.level);show(null)};
 $('btnPauseMenu').onclick=()=>goMenu();
 document.querySelectorAll('.homeBtn').forEach(b=>b.onclick=()=>{stopSong();goMenu()});
-addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});
+addEventListener('visibilitychange',()=>{if(document.hidden&&!NET.coop)pauseGame()});
+addEventListener('pagehide',()=>{if(NET.conn)netClose(true)});
 // cheerful looping chiptune while playing (WebAudio, no file needed)
 const BGM={timer:null,next:0,step:0,on:false,gain:null};
 const BG_MEL=[0,4,7,12,7,4,9,7, 5,9,12,9,7,4,2,4, 0,4,7,12,14,12,9,7, 5,4,2,4,0,-1,0,-1];
@@ -1480,7 +1669,7 @@ function loop(now){
   bgm(!MUTED&&(G.state==='play'||G.state==='banner')&&!$('mv').classList.contains('show'));
   document.body.classList.toggle('portrait',W<600);
   const dt=Math.min(.05,(now-last)/1000);last=now;
-  try{update(dt);draw()}catch(e){console.error(e)}
+  try{update(dt);if(NET.coop&&NET.mode==='host')netTick();draw()}catch(e){console.error(e)}
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
