@@ -6,6 +6,7 @@
 <title>WILDO Games</title>
 <meta name="description" content="המשחקים של WILDO: מי שיגיע רחוק ומשחק הדבורה של הכוורת.">
 <meta name="theme-color" content="#14102a">
+<link rel="icon" href="assets/wildo-logo.png">
 <script>
 // Old invite links pointed at the site root: send them on to the game.
 (function(){var q=location.search;if(/[?&]room=/.test(q))location.replace('rahok/'+q)})();
@@ -17,7 +18,8 @@
     background:#14102a radial-gradient(ellipse at 50% -10%,#3b2a7a 0%,#14102a 60%) no-repeat;
     display:flex;flex-direction:column;align-items:center;padding:48px 20px 32px}
   header{text-align:center;margin-bottom:36px}
-  .logo{font-size:15px;letter-spacing:.35em;color:#b9a8ff;font-weight:700;margin-bottom:10px}
+  .logo{display:block;width:clamp(120px,30vw,170px);height:auto;margin:0 auto 6px;filter:drop-shadow(0 4px 14px rgba(120,90,255,.45))}
+  .tag{font-size:14px;letter-spacing:.5em;padding-inline-start:.5em;color:#b9a8ff;font-weight:700;margin-bottom:18px}
   h1{font-size:clamp(34px,7vw,54px);font-weight:900;line-height:1.1}
   header p{margin-top:12px;color:#cfc6f5;font-size:17px}
   main{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px;width:100%;max-width:820px}
@@ -43,7 +45,8 @@
 </head>
 <body>
 <header>
-  <div class="logo">WILDO GAMES</div>
+  <img class="logo" src="assets/wildo-logo.png" alt="WILDO" width="607" height="472">
+  <div class="tag">GAMES</div>
   <h1>במה משחקים היום? 🎮</h1>
   <p>שני משחקים, ישר מהדפדפן. בלי להוריד כלום.</p>
 </header>
