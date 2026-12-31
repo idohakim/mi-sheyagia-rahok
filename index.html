@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>WILDO Games</title>
-<meta name="description" content="המשחקים של WILDO: מי שיגיע רחוק ומשחק הדבורה של הכוורת.">
+<meta name="description" content="המשחקים של WILDO: מי שיגיע רחוק, משחק הדבורה של הכוורת ו-My House.">
 <meta name="theme-color" content="#14102a">
 <link rel="icon" href="assets/wildo-logo.png">
 <script>
@@ -22,7 +22,7 @@
   .tag{font-size:14px;letter-spacing:.5em;padding-inline-start:.5em;color:#b9a8ff;font-weight:700;margin-bottom:18px}
   h1{font-size:clamp(34px,7vw,54px);font-weight:900;line-height:1.1}
   header p{margin-top:12px;color:#cfc6f5;font-size:17px}
-  main{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px;width:100%;max-width:820px}
+  main{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px;width:100%;max-width:1120px}
   a.card{display:flex;flex-direction:column;text-decoration:none;color:inherit;border-radius:24px;overflow:hidden;
     box-shadow:0 10px 30px rgba(0,0,0,.45);transition:transform .15s ease,box-shadow .15s ease;outline-offset:4px}
   a.card:hover,a.card:focus-visible{transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,.55)}
@@ -30,15 +30,18 @@
   .art{height:170px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:64px;position:relative}
   .rahok .art{background:linear-gradient(160deg,#8fe3ff 0%,#1f63b3 100%)}
   .hive .art{background:radial-gradient(circle at 50% 60%,#ffcf3d 0%,#e08a00 55%,#5a3300 100%)}
+  .house .art{background:linear-gradient(180deg,#8ecbe0 0%,#cfe6d2 62%,#5f9a5a 100%)}
   .art span{filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}
   .body{padding:20px 22px 22px;flex:1;display:flex;flex-direction:column;gap:8px}
   .rahok .body{background:#fff8ec;color:#3a2200}
   .hive .body{background:#201606;color:#ffe9b8}
+  .house .body{background:#17303b;color:#fffef9}
   h2{font-size:24px;font-weight:800}
   .body p{font-size:16px;line-height:1.5;opacity:.9;flex:1}
   .play{margin-top:10px;align-self:flex-start;font-weight:800;font-size:18px;padding:10px 22px;border-radius:999px}
   .rahok .play{background:#3ccf6e;color:#fff;box-shadow:0 4px 0 #1f8a44}
   .hive .play{background:#ffc21a;color:#3a2200;box-shadow:0 4px 0 #a06a00}
+  .house .play{background:#f76634;color:#231008;box-shadow:0 4px 0 #a83a12}
   footer{margin-top:40px;color:#8f86b8;font-size:14px}
   @media (prefers-reduced-motion:reduce){a.card{transition:none}}
 </style>
@@ -48,7 +51,7 @@
   <img class="logo" src="assets/wildo-logo.png" alt="WILDO" width="607" height="472">
   <div class="tag">GAMES</div>
   <h1>במה משחקים היום? 🎮</h1>
-  <p>שני משחקים, ישר מהדפדפן. בלי להוריד כלום.</p>
+  <p>שלושה משחקים, ישר מהדפדפן. בלי להוריד כלום.</p>
 </header>
 <main>
   <a class="card rahok" href="rahok/">
@@ -64,6 +67,14 @@
     <div class="body">
       <h2>משחק הדבורה של הכוורת</h2>
       <p>אוכלים 14 צחוקים אמיתיים, נוחתים בכוורת וזוכים בכרטיס חינם לערב הסטנדאפ.</p>
+      <span class="play">לשחק ←</span>
+    </div>
+  </a>
+  <a class="card house" href="myhouse/">
+    <div class="art" aria-hidden="true"><span>🏡</span><span>🐕</span><span>🚗</span></div>
+    <div class="body">
+      <h2 dir="ltr" style="text-align:right">My House</h2>
+      <p>נכנסים לבית בתלת ממד, בוחרים דמות ויוצאים לשכונה. משימות, נסיעות ומשחקים עם הכלב, מהעיניים של הדמות או מאחורי הגב.</p>
       <span class="play">לשחק ←</span>
     </div>
   </a>

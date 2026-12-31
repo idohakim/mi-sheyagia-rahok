@@ -1,0 +1,9 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>My House</title>
+<style>body{margin:0;min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:16px;background:#17303b;color:#fffef9;font:500 17px/1.45 system-ui,sans-serif;text-align:center;padding:0 24px}h1{margin:0;font-size:32px}#track{width:min(280px,76vw);height:12px;border-radius:9px;background:#ffffff26;overflow:hidden}#bar{height:100%;width:4%;border-radius:9px;background:#eab84a;transition:width .2s}a{color:#eab84a;display:inline-block;padding:14px}</style></head>
+<body><h1>My House</h1><div id="track"><div id="bar"></div></div><div id="say" role="status">טוענים את המשחק…</div><a id="go" href="./" hidden>לנסות שוב</a>
+<script>
+const kind=(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<820)?'light':'real',file=kind+'.html',total={"light":1470047,"real":9432977}[kind],go=()=>location.replace(file)
+setTimeout(()=>document.getElementById('go').hidden=false,45000)
+// Fills the browser cache while showing progress, then opens the game page itself.
+;(async()=>{try{const r=await fetch(file);if(!r.ok||!r.body)return go();const rd=r.body.getReader();let n=0;for(;;){const {done,value}=await rd.read();if(done)break;n+=value.length;document.getElementById('bar').style.width=Math.max(4,Math.min(100,n/total*100))+'%'}go()}catch{go()}})()
+</script></body></html>
